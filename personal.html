@@ -14,7 +14,7 @@ button.verde{background:#1a7f37;color:#fff}button.rojo{background:#c0392b;color:
 </style></head><body>
 <header><h1>PERSONAL / COCINA</h1><div>Parrillas Alfredo</div></header>
 <main>
-<h2>Pedidos</h2>
+<h2>Cuentas por mesa</h2><div id="cuentas"></div><h2>Pedidos</h2>
 <div class="filtros" id="filtros"></div>
 <div id="pedidos"></div>
 <h2>Productos agotados</h2>
@@ -29,7 +29,8 @@ function pintarFiltros(){
 }
 function pintar(){
   pintarFiltros();
-  const lista=pedidos().filter(p=>p.estado!=='Servido'&&p.estado!=='Cancelado'&&(!filtro||p.mesa===filtro));
+  document.getElementById('cuentas').innerHTML=[1,2,3,4,5].map(m=>{const ps=pedidos().filter(x=>x.mesa===m&&x.estado!=='Cancelado'&&x.estado!=='Cobrado');const t=ps.reduce((s,x)=>s+(x.total||0),0);return '<div class="prod"><span><b>MESA '+m+'</b> · '+euros(t)+'</span>'+(ps.length?'<button class="verde" onclick="cobrar('+m+','+t.toFixed(2)+')">Cobrado</button>':'<span>Sin cuenta</span>')+'</div>'}).join('');
+  const lista=pedidos().filter(p=>p.estado!=='Entregado'&&p.estado!=='Cobrado'&&p.estado!=='Cancelado'&&(!filtro||p.mesa===filtro));
   document.getElementById('pedidos').innerHTML=lista.length?lista.map(p=>
     '<div class="pedido '+(p.estado==='Listo'?'listo':p.estado==='En cocina'?'cocina':'')+'">'+
     '<div class="mesa">MESA '+p.mesa+'</div>'+
@@ -38,6 +39,7 @@ function pintar(){
     (p.estado==='Recibido'?'<button onclick="estado(\''+p.id+'\',\'En cocina\')">En cocina</button>':'')+
     (p.estado==='En cocina'?'<button class="verde" onclick="estado(\''+p.id+'\',\'Listo\')">Listo</button>':'')+
     (p.estado==='Listo'?'<button class="verde" onclick="estado(\''+p.id+'\',\'Servido\')">Servido</button>':'')+
+    (p.estado==='Servido'?'<button class="verde" onclick="estado(\''+p.id+'\',\'Entregado\')">Entregado</button>':'')+
     '<button class="rojo" onclick="cancelar(\''+p.id+'\')">Cancelar</button></div>'
   ).join(''):'<p><b>Sin pedidos.</b></p>';
   const ag=agotados();
@@ -48,6 +50,7 @@ function pintar(){
 }
 async function estado(id,e){try{await actualizarEstado(id,e)}catch(err){alert('No se pudo guardar')}pintar()}
 function cancelar(id){if(!confirm('¿Cancelar este pedido?'))return;estado(id,'Cancelado')}
+async function cobrar(m,t){if(!confirm('¿Mesa '+m+' ha pagado '+euros(t)+'? Se limpiará su historial.'))return;try{await cobrarMesa(m)}catch(err){alert('No se pudo cobrar')}pintar()}
 async function toggle(id){let a=agotados();a=a.includes(id)?a.filter(x=>x!==id):a.concat(id);try{await guardarAgotados(a)}catch(err){alert('No se pudo guardar')}pintar()}
 window.addEventListener('storage',pintar);iniciarDatos(pintar);
 </script></body></html>

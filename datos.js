@@ -30,7 +30,7 @@ function iniciarDatos(alCambiar){
 }
 async function crearPedido(pedido){
   if(_db){await _db.collection('locales').doc(LOCAL_ID).collection('pedidos').add({...pedido,creadoEn:firebase.firestore.FieldValue.serverTimestamp()});return}
-  const lista=pedidos();lista.push(pedido);guardar(CLAVE_PEDIDOS,lista);
+  const lista=pedidos();pedido.id=pedido.id||('p'+Date.now());lista.push(pedido);guardar(CLAVE_PEDIDOS,lista);
 }
 async function actualizarEstado(id,estado){
   if(_db){await _db.collection('locales').doc(LOCAL_ID).collection('pedidos').doc(id).update({estado});return}
@@ -39,4 +39,10 @@ async function actualizarEstado(id,estado){
 async function guardarAgotados(ids){
   if(_db){await _db.collection('locales').doc(LOCAL_ID).collection('config').doc('agotados').set({ids});return}
   guardar(CLAVE_AGOTADOS,ids);
+}
+
+async function cobrarMesa(mesa){
+  const pendientes=pedidos().filter(p=>p.mesa===mesa&&p.estado!=='Cancelado'&&p.estado!=='Cobrado');
+  if(_db){const batch=_db.batch();pendientes.forEach(p=>batch.update(_db.collection('locales').doc(LOCAL_ID).collection('pedidos').doc(p.id),{estado:'Cobrado'}));await batch.commit();return}
+  const l=pedidos();l.forEach(p=>{if(p.mesa===mesa&&p.estado!=='Cancelado')p.estado='Cobrado'});guardar(CLAVE_PEDIDOS,l);
 }

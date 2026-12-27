@@ -43,8 +43,9 @@ function pintar(){
   const n=Object.values(carrito).reduce((s,c)=>s+c,0);
   document.getElementById('total').textContent=n?(n+' producto(s) · '+euros(total)):'Sin productos';
   document.getElementById('enviar').disabled=!n||enviando;
-  const mios=pedidos().filter(p=>p.mesa===mesa&&p.estado!=='Servido'&&p.estado!=='Cancelado');
-  document.getElementById('miPedido').innerHTML=mios.map(p=>'<div class="estado"><b>Tu pedido: '+p.estado+'</b><br>'+p.items.map(x=>x.cantidad+' x '+x.nombre).join('<br>')+'<br><b>'+euros(p.total)+'</b></div>').join('');
+  const mios=pedidos().filter(p=>p.mesa===mesa&&p.estado!=='Cancelado'&&p.estado!=='Cobrado');
+  const totalPagar=mios.reduce((s,p)=>s+(p.total||0),0);
+  document.getElementById('miPedido').innerHTML=mios.length?'<div class="estado"><b>Historial de tu mesa</b>'+mios.map(p=>'<hr><b>Pedido: '+p.estado+'</b> '+(p.hora||'')+'<br>'+p.items.map(x=>x.cantidad+' x '+x.nombre+' — '+euros(x.precio*x.cantidad)).join('<br>')+'<br><b>'+euros(p.total)+'</b>').join('')+'<hr><b style="font-size:24px">Total a pagar: '+euros(totalPagar)+'</b></div>':'';
 }
 function cambiar(id,d){carrito[id]=Math.max(0,(carrito[id]||0)+d);if(!carrito[id])delete carrito[id];pintar()}
 async function pedir(){

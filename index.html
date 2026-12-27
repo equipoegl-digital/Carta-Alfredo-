@@ -28,7 +28,7 @@ button{background:#e8a33d;color:#201106;border:0;border-radius:12px;padding:12px
 <script src="datos.js"></script>
 <script>
 const mesaRaw=parseInt(new URLSearchParams(location.search).get('mesa'),10);
-const mesa=(mesaRaw>=1&&mesaRaw<=5)?mesaRaw:1;
+const mesa=(mesaRaw>=1&&mesaRaw<=10)?mesaRaw:1;
 document.getElementById('mesa').textContent='Mesa '+mesa;
 let carrito={}, enviando=false;
 function pintar(){

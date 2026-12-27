@@ -15,7 +15,7 @@ button.verde{background:#1a7f37;color:#fff}button.rojo{background:#c0392b;color:
 .suma{display:flex;justify-content:space-between;align-items:baseline;gap:16px;border-top:3px solid #201106;margin-top:10px;padding-top:10px;font-weight:900;font-size:30px}.suma .imp{white-space:nowrap;text-align:right}
 .cuenta{background:#fff;border:4px solid #201106;border-radius:18px;padding:18px;margin:14px 0}.cuenta .mesa{font-size:38px}
 </style></head><body>
-<header><h1>PERSONAL / COCINA</h1><div>Parrillas Alfredo</div></header>
+<header><h1 id="titulo">PERSONAL / COCINA</h1><div id="sub">Parrillas Alfredo</div></header>
 <main>
 <h2>Cuentas por mesa</h2><div id="cuentas"></div><h2>Pedidos</h2>
 <div class="filtros" id="filtros"></div>
@@ -27,14 +27,17 @@ button.verde{background:#1a7f37;color:#fff}button.rojo{background:#c0392b;color:
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <script src="datos.js"></script>
 <script>
-let filtro=0,busqueda=''; // 0=todas, 1..5 mesa
+const camarero=parseInt(new URLSearchParams(location.search).get('camarero'),10);
+const MIS_MESAS=camarero===1?[1,2,3,4,5]:camarero===2?[6,7,8,9,10]:[1,2,3,4,5,6,7,8,9,10];
+if(camarero===1||camarero===2){document.getElementById('titulo').textContent='CAMARERO '+camarero;document.getElementById('sub').textContent='Parrillas Alfredo · Mesas '+MIS_MESAS[0]+' a '+MIS_MESAS[4]}
+let filtro=0,busqueda='';
 function pintarFiltros(){
-  document.getElementById('filtros').innerHTML=[0,1,2,3,4,5].map(m=>'<button class="'+(filtro===m?'on':'')+'" onclick="filtro='+m+';pintar()">'+(m?'Mesa '+m:'Todas')+'</button>').join('');
+  document.getElementById('filtros').innerHTML=[0].concat(MIS_MESAS).map(m=>'<button class="'+(filtro===m?'on':'')+'" onclick="filtro='+m+';pintar()">'+(m?'Mesa '+m:'Todas')+'</button>').join('');
 }
 function pintar(){
   pintarFiltros();
-  document.getElementById('cuentas').innerHTML=[1,2,3,4,5].map(m=>{const ps=pedidos().filter(x=>x.mesa===m&&x.estado!=='Cancelado'&&x.estado!=='Cobrado');const t=ps.reduce((s,x)=>s+(x.total||0),0);const lineas=ps.flatMap(p=>p.items.map(x=>'<div class="linea"><span><b>'+x.cantidad+' x</b> '+x.nombre+'</span><span class="imp">'+euros(x.precio*x.cantidad)+'</span></div>')).join('');return '<div class="cuenta"><div class="mesa">MESA '+m+'</div>'+(ps.length?lineas+'<div class="suma"><span>Total a pagar</span><span class="imp">'+euros(t)+'</span></div><button class="verde" onclick="cobrar('+m+','+t.toFixed(2)+')">Cobrado</button>':'<span>Sin cuenta</span>')+'</div>'}).join('');
-  const lista=pedidos().filter(p=>p.estado!=='Entregado'&&p.estado!=='Cobrado'&&p.estado!=='Cancelado'&&(!filtro||p.mesa===filtro));
+  document.getElementById('cuentas').innerHTML=MIS_MESAS.map(m=>{const ps=pedidos().filter(x=>x.mesa===m&&x.estado!=='Cancelado'&&x.estado!=='Cobrado');const t=ps.reduce((s,x)=>s+(x.total||0),0);const lineas=ps.flatMap(p=>p.items.map(x=>'<div class="linea"><span><b>'+x.cantidad+' x</b> '+x.nombre+'</span><span class="imp">'+euros(x.precio*x.cantidad)+'</span></div>')).join('');return '<div class="cuenta"><div class="mesa">MESA '+m+'</div>'+(ps.length?lineas+'<div class="suma"><span>Total a pagar</span><span class="imp">'+euros(t)+'</span></div><button class="verde" onclick="cobrar('+m+','+t.toFixed(2)+')">Cobrado</button>':'<span>Sin cuenta</span>')+'</div>'}).join('');
+  const lista=pedidos().filter(p=>MIS_MESAS.includes(p.mesa)&&p.estado!=='Entregado'&&p.estado!=='Cobrado'&&p.estado!=='Cancelado'&&(!filtro||p.mesa===filtro));
   document.getElementById('pedidos').innerHTML=lista.length?lista.map(p=>
     '<div class="pedido '+(p.estado==='Listo'?'listo':p.estado==='En cocina'?'cocina':'')+'">'+
     '<div class="mesa">MESA '+p.mesa+'</div>'+

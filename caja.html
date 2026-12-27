@@ -1,0 +1,38 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Caja / Facturas — Parrillas Alfredo</title>
+<style>
+body{margin:0;font-family:Arial;background:#f7f2e8;color:#16100b;font-size:24px}
+header{background:#201106;color:#f5ead9;padding:20px}header h1{margin:0;font-size:38px}
+main{padding:16px;max-width:900px;margin:auto}
+.cuenta{background:#fff;border:4px solid #201106;border-radius:18px;padding:18px;margin:14px 0}
+.mesa{font-size:38px;font-weight:900}
+.linea{display:flex;justify-content:space-between;gap:16px;padding:5px 0}.linea .imp{white-space:nowrap;font-weight:900;text-align:right}
+.suma{display:flex;justify-content:space-between;gap:16px;border-top:3px solid #201106;margin-top:10px;padding-top:10px;font-weight:900;font-size:32px}
+button{font-size:24px;padding:16px 20px;margin:6px 6px 0 0;border-radius:14px;font-weight:900;border:0;background:#e8a33d;cursor:pointer}
+button.verde{background:#1a7f37;color:#fff}#recibo{display:none}
+@media print{body{background:#fff}header,main{display:none}#recibo{display:block;font-family:monospace;font-size:18px;padding:20px;max-width:420px;margin:auto}
+#recibo h1{font-size:24px;text-align:center}#recibo .linea{display:flex;justify-content:space-between}
+#recibo .suma{border-top:2px dashed #000;font-size:24px;display:flex;justify-content:space-between}}
+</style></head><body>
+<header><h1>CAJA / FACTURAS</h1><div>Parrillas Alfredo · Mesas 1 a 10</div></header>
+<main><div id="cuentas"></div></main><div id="recibo"></div>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script src="datos.js"></script>
+<script>
+function cuentaMesa(m){var ps=pedidos().filter(function(x){return x.mesa===m&&x.estado!=="Cancelado"&&x.estado!=="Cobrado"});
+ var items={};ps.forEach(function(p){p.items.forEach(function(x){if(!items[x.nombre])items[x.nombre]={nombre:x.nombre,precio:x.precio,cantidad:0};items[x.nombre].cantidad+=x.cantidad})});
+ return{ps:ps,lista:Object.values(items),total:ps.reduce(function(s,x){return s+(x.total||0)},0)}}
+function pintar(){document.getElementById("cuentas").innerHTML=[1,2,3,4,5,6,7,8,9,10].map(function(m){var c=cuentaMesa(m);
+ return "<div class=cuenta><div class=mesa>MESA "+m+"</div>"+(c.ps.length?
+ c.lista.map(function(x){return "<div class=linea><span><b>"+x.cantidad+" x</b> "+x.nombre+"</span><span class=imp>"+euros(x.precio*x.cantidad)+"</span></div>"}).join("")+
+ "<div class=suma><span>Total a pagar</span><span>"+euros(c.total)+"</span></div>"+
+ "<button onclick=recibo("+m+")>Imprimir recibo</button><button class=verde onclick=cobrar("+m+","+c.total.toFixed(2)+")>Cobrado</button>"
+ :"<span>Sin cuenta</span>")+"</div>"}).join("")}
+function recibo(m){var c=cuentaMesa(m);
+ document.getElementById("recibo").innerHTML="<h1>Parrillas Alfredo</h1><p style=text-align:center>Mesa "+m+"<br>"+new Date().toLocaleString("es-ES")+"</p><hr>"+
+ c.lista.map(function(x){return "<div class=linea><span>"+x.cantidad+" x "+x.nombre+"</span><span>"+euros(x.precio*x.cantidad)+"</span></div>"}).join("")+
+ "<div class=suma><span>TOTAL</span><span>"+euros(c.total)+"</span></div><p style=text-align:center>IVA incluido · Gracias por su visita</p>";
+ window.print()}
+async function cobrar(m,t){if(!confirm("Mesa "+m+" ha pagado "+euros(t)+"? Se limpiara su historial."))return;try{await cobrarMesa(m)}catch(e){alert("No se pudo cobrar")}pintar()}
+window.addEventListener("storage",pintar);iniciarDatos(pintar);
+</script></body></html>

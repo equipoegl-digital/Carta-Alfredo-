@@ -20,6 +20,7 @@ button.verde{background:#1a7f37;color:#fff}button.rojo{background:#c0392b;color:
 <h2>Productos agotados</h2>
 <div id="productos"></div>
 </main>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <script src="datos.js"></script>
 <script>
 let filtro=0; // 0=todas, 1..5 mesa
@@ -45,8 +46,8 @@ function pintar(){
     '<button class="'+(ag.includes(p.id)?'verde':'gris')+'" onclick="toggle('+p.id+')">'+(ag.includes(p.id)?'Volver a poner':'Marcar agotado')+'</button></div>'
   ).join('');
 }
-function estado(id,e){const l=pedidos();const p=l.find(x=>x.id===id);if(!p)return;p.estado=e;guardar(CLAVE_PEDIDOS,l);pintar()}
+async function estado(id,e){try{await actualizarEstado(id,e)}catch(err){alert('No se pudo guardar')}pintar()}
 function cancelar(id){if(!confirm('¿Cancelar este pedido?'))return;estado(id,'Cancelado')}
-function toggle(id){let a=agotados();a=a.includes(id)?a.filter(x=>x!==id):a.concat(id);guardar(CLAVE_AGOTADOS,a);pintar()}
-window.addEventListener('storage',pintar);setInterval(pintar,2000);pintar();
+async function toggle(id){let a=agotados();a=a.includes(id)?a.filter(x=>x!==id):a.concat(id);try{await guardarAgotados(a)}catch(err){alert('No se pudo guardar')}pintar()}
+window.addEventListener('storage',pintar);iniciarDatos(pintar);
 </script></body></html>

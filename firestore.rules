@@ -1,0 +1,23 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Demo sin login: cualquiera con el enlace puede pedir y el personal puede
+    // cambiar estados/agotados. Para producción, añadir Firebase Auth + PIN/rol.
+    match /locales/{localId}/pedidos/{pedidoId} {
+      allow read: if true;
+      allow create: if request.resource.data.mesa is int
+        && request.resource.data.mesa >= 1 && request.resource.data.mesa <= 5
+        && request.resource.data.estado == 'Recibido'
+        && request.resource.data.items is list
+        && request.resource.data.total is number;
+      allow update: if request.resource.data.diff(resource.data).affectedKeys().hasOnly(['estado'])
+        && request.resource.data.estado in ['Recibido','En cocina','Listo','Servido','Cancelado'];
+      allow delete: if false;
+    }
+    match /locales/{localId}/config/agotados {
+      allow read: if true;
+      allow create, update: if request.resource.data.ids is list;
+      allow delete: if false;
+    }
+  }
+}

@@ -21,6 +21,7 @@ button{background:#e8a33d;color:#201106;border:0;border-radius:12px;padding:12px
 <main><div id="miPedido"></div><div id="lista"></div>
 <section class="rating"><div class="stars">★★★★★</div><h2 style="border:0">¿Te ha gustado?</h2><p>Valóranos en Google, nos ayuda muchísimo.</p><button onclick="alert('En la carta de cada local, este botón abre directamente su ficha de Google.')">Valorar en Google</button></section>
 <div class="bar"><span id="total">Sin productos</span><button id="enviar" onclick="pedir()">Enviar pedido</button></div></main>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <script src="datos.js"></script>
 <script>
 const mesaRaw=parseInt(new URLSearchParams(location.search).get('mesa'),10);
@@ -46,18 +47,16 @@ function pintar(){
   document.getElementById('miPedido').innerHTML=mios.map(p=>'<div class="estado"><b>Tu pedido: '+p.estado+'</b><br>'+p.items.map(x=>x.cantidad+' x '+x.nombre).join('<br>')+'<br><b>'+euros(p.total)+'</b></div>').join('');
 }
 function cambiar(id,d){carrito[id]=Math.max(0,(carrito[id]||0)+d);if(!carrito[id])delete carrito[id];pintar()}
-function pedir(){
+async function pedir(){
   if(enviando)return;
   const ag=agotados();
   const items=Object.entries(carrito).filter(([id])=>!ag.includes(+id)).map(([id,c])=>{const p=PRODUCTOS.find(x=>x.id==id);return{id:p.id,nombre:p.nombre,precio:p.precio,cantidad:c}});
   if(!items.length){alert('Elige algo primero');pintar();return}
   enviando=true;pintar();
-  const lista=pedidos();
-  lista.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),mesa:mesa,items:items,total:Math.round(items.reduce((s,x)=>s+x.precio*x.cantidad,0)*100)/100,estado:'Recibido',hora:new Date().toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'})});
-  guardar(CLAVE_PEDIDOS,lista);
+  try{await crearPedido({mesa:mesa,items:items,total:Math.round(items.reduce((s,x)=>s+x.precio*x.cantidad,0)*100)/100,estado:'Recibido',hora:new Date().toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'})})}catch(e){enviando=false;pintar();alert('No se pudo enviar. Inténtalo otra vez.');return}
   carrito={};enviando=false;pintar();
   alert('Pedido enviado a cocina. Gracias.');
   window.scrollTo({top:document.querySelector('nav').offsetTop,behavior:'smooth'});
 }
-window.addEventListener('storage',pintar);setInterval(pintar,3000);pintar();
+window.addEventListener('storage',pintar);iniciarDatos(pintar);
 </script></body></html>

@@ -2,7 +2,7 @@ const PRODUCTOS=[{"id": 1, "cat": "Entrantes", "nombre": "Croquetas de jamón ib
 // === FIREBASE FIRESTORE ===
 // Pega aquí la configuración pública de la app web del proyecto carta-alfredo.
 // Sin configuración usa localStorage (solo mismo navegador) para no romper la carta.
-const FIREBASE_CONFIG=null; // {apiKey:"...",authDomain:"carta-alfredo.firebaseapp.com",projectId:"carta-alfredo",storageBucket:"...",messagingSenderId:"...",appId:"..."}
+const FIREBASE_CONFIG={apiKey:"AIzaSyAHon_qdp1DR98jdfwMCvAEAD8OL9ZLMn8",authDomain:"carta-alfredo.firebaseapp.com",projectId:"carta-alfredo",storageBucket:"carta-alfredo.firebasestorage.app",messagingSenderId:"1061638087376",appId:"1:1061638087376:web:9e895679be412a803f34d5"};
 const LOCAL_ID=(new URLSearchParams(location.search).get('local')||'alfredo').replace(/[^a-z0-9-]/gi,'').toLowerCase()||'alfredo';
 const CLAVE_PEDIDOS=LOCAL_ID+'-pedidos-v2', CLAVE_AGOTADOS=LOCAL_ID+'-agotados-v2';
 function leer(clave,defecto){try{const v=JSON.parse(localStorage.getItem(clave));return Array.isArray(v)?v:defecto}catch(e){return defecto}}

@@ -18,11 +18,13 @@ button{background:#e8a33d;color:#201106;border:0;border-radius:12px;padding:12px
 .linea{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:5px 0}.linea .imp{white-space:nowrap;font-weight:bold;text-align:right;color:#e8a33d}
 .suma{display:flex;justify-content:space-between;align-items:baseline;gap:16px;border-top:2px solid #e8a33d;margin-top:10px;padding-top:10px;font-weight:900}.suma .imp{white-space:nowrap;text-align:right}
 .suma.final{font-size:26px;border-top-width:3px}
+.especificaciones{background:#241a12;border:2px solid #e8a33d;border-radius:18px;padding:18px;margin:24px 0;font-family:Arial}.especificaciones label{display:block;font-size:26px;font-weight:900;margin-bottom:6px}.especificaciones p{font-size:18px;color:#cbb99e;margin:0 0 12px}.especificaciones textarea{width:100%;min-height:130px;resize:vertical;border:0;border-radius:14px;padding:16px;font-family:Arial;font-size:22px;line-height:1.4;background:#fff;color:#201106}.nota{margin-top:10px;background:#fff3d6;color:#201106;border-radius:12px;padding:12px;font-weight:bold;white-space:pre-wrap;overflow-wrap:anywhere}
 </style></head><body>
 <section class="hero"><div class="horns">♉</div><div class="sub">Cocina a la brasa</div><h1>Parrillas<br>Alfredo</h1><p>Carne a fuego lento, sabor de verdad.</p><div class="mesa" id="mesa"></div></section>
 <nav><a href="#Entrantes">Entrantes</a><a href="#Parrilla">Parrilla</a><a href="#Para-compartir">Para compartir</a><a href="#Guarniciones">Guarniciones</a><a href="#Postres">Postres</a><a href="#Bebidas">Bebidas</a></nav>
 <main><div id="miPedido"></div><div id="lista"></div>
 <section class="rating"><div class="stars">★★★★★</div><h2 style="border:0">¿Te ha gustado?</h2><p>Valóranos en Google, nos ayuda muchísimo.</p><button onclick="alert('En la carta de cada local, este botón abre directamente su ficha de Google.')">Valorar en Google</button></section>
+<section class="especificaciones"><label for="especificaciones">Especificaciones (opcional)</label><p>Escribe aquí el punto de la carne o cualquier cambio.</p><textarea id="especificaciones" maxlength="500" placeholder="Ejemplo: chuletón al punto, sin cebolla"></textarea></section>
 <div class="bar"><span id="total">Sin productos</span><button id="enviar" onclick="pedir()">Enviar pedido</button></div></main>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <script src="datos.js"></script>
@@ -48,7 +50,7 @@ function pintar(){
   document.getElementById('enviar').disabled=!n||enviando;
   const mios=pedidos().filter(p=>p.mesa===mesa&&p.estado!=='Cancelado'&&p.estado!=='Cobrado');
   const totalPagar=mios.reduce((s,p)=>s+(p.total||0),0);
-  document.getElementById('miPedido').innerHTML=mios.length?'<div class="estado"><b>Historial de tu mesa</b>'+mios.map(p=>'<hr><b>Pedido: '+p.estado+'</b> '+(p.hora||'')+p.items.map(x=>'<div class="linea"><span>'+x.cantidad+' x '+x.nombre+'</span><span class="imp">'+euros(x.precio*x.cantidad)+'</span></div>').join('')+'<div class="suma"><span>Suma del pedido</span><span class="imp">'+euros(p.total)+'</span></div>').join('')+'<div class="suma final"><span>Total a pagar</span><span class="imp">'+euros(totalPagar)+'</span></div></div>':'';
+  document.getElementById('miPedido').innerHTML=mios.length?'<div class="estado"><b>Historial de tu mesa</b>'+mios.map(p=>'<hr><b>Pedido: '+p.estado+'</b> '+(p.hora||'')+p.items.map(x=>'<div class="linea"><span>'+x.cantidad+' x '+x.nombre+'</span><span class="imp">'+euros(x.precio*x.cantidad)+'</span></div>').join('')+(p.especificaciones?'<div class="nota">Especificaciones: '+escaparHtml(p.especificaciones)+'</div>':'')+'<div class="suma"><span>Suma del pedido</span><span class="imp">'+euros(p.total)+'</span></div>').join('')+'<div class="suma final"><span>Total a pagar</span><span class="imp">'+euros(totalPagar)+'</span></div></div>':'';
 }
 function cambiar(id,d){carrito[id]=Math.max(0,(carrito[id]||0)+d);if(!carrito[id])delete carrito[id];pintar()}
 async function pedir(){
@@ -57,8 +59,9 @@ async function pedir(){
   const items=Object.entries(carrito).filter(([id])=>!ag.includes(+id)).map(([id,c])=>{const p=PRODUCTOS.find(x=>x.id==id);return{id:p.id,nombre:p.nombre,precio:p.precio,cantidad:c}});
   if(!items.length){alert('Elige algo primero');pintar();return}
   enviando=true;pintar();
-  try{await crearPedido({mesa:mesa,items:items,total:Math.round(items.reduce((s,x)=>s+x.precio*x.cantidad,0)*100)/100,estado:'Recibido',hora:new Date().toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'})})}catch(e){enviando=false;pintar();alert('No se pudo enviar. Inténtalo otra vez.');return}
-  carrito={};enviando=false;pintar();
+  const especificaciones=document.getElementById('especificaciones').value.trim().slice(0,500);
+  try{await crearPedido({mesa:mesa,items:items,especificaciones:especificaciones,total:Math.round(items.reduce((s,x)=>s+x.precio*x.cantidad,0)*100)/100,estado:'Recibido',hora:new Date().toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'})})}catch(e){enviando=false;pintar();alert('No se pudo enviar. Inténtalo otra vez.');return}
+  carrito={};document.getElementById('especificaciones').value='';enviando=false;pintar();
   alert('Pedido enviado a cocina. Gracias.');
   window.scrollTo({top:document.querySelector('nav').offsetTop,behavior:'smooth'});
 }

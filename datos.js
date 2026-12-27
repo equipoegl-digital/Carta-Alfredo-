@@ -34,6 +34,7 @@ function guardar(clave,valor){localStorage.setItem(clave,JSON.stringify(valor))}
 let _db=null,_pedidosCache=null,_agotadosCache=null;
 function pedidos(){return _pedidosCache||leer(CLAVE_PEDIDOS,[])}
 function agotados(){return _agotadosCache||leer(CLAVE_AGOTADOS,[])}
+function escaparHtml(v){return String(v||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function euros(n){return Number(n||0).toFixed(2).replace('.',',')+' €'}
 function iniciarDatos(alCambiar){
   if(FIREBASE_CONFIG&&window.firebase){

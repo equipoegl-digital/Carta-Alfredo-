@@ -20,7 +20,7 @@ function iniciarDatos(alCambiar){
       localRef.collection('pedidos').orderBy('creadoEn','asc').onSnapshot(s=>{
         _pedidosCache=s.docs.map(doc=>({id:doc.id,...doc.data()}));alCambiar();
       },e=>{console.error(e);alCambiar()});
-      localRef.collection('config').doc('agotados').onSnapshot(doc=>{
+      localRef.collection('agotados').doc('lista').onSnapshot(doc=>{
         _agotadosCache=(doc.exists&&Array.isArray(doc.data().ids))?doc.data().ids:[];alCambiar();
       },e=>{console.error(e);alCambiar()});
       return;
@@ -37,7 +37,7 @@ async function actualizarEstado(id,estado){
   const l=pedidos();const p=l.find(x=>x.id===id);if(p){p.estado=estado;guardar(CLAVE_PEDIDOS,l)}
 }
 async function guardarAgotados(ids){
-  if(_db){await _db.collection('locales').doc(LOCAL_ID).collection('config').doc('agotados').set({ids});return}
+  if(_db){await _db.collection('locales').doc(LOCAL_ID).collection('agotados').doc('lista').set({ids});return}
   guardar(CLAVE_AGOTADOS,ids);
 }
 

@@ -21,12 +21,13 @@ button.verde{background:#1a7f37;color:#fff}button.rojo{background:#c0392b;color:
 <div class="filtros" id="filtros"></div>
 <div id="pedidos"></div>
 <h2>Productos agotados</h2>
+<input id="buscador" type="search" placeholder="Buscar comida..." oninput="busqueda=this.value;pintarProductos()" style="width:100%;font-size:26px;padding:16px;border-radius:14px;border:3px solid #201106;margin-bottom:12px">
 <div id="productos"></div>
 </main>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <script src="datos.js"></script>
 <script>
-let filtro=0; // 0=todas, 1..5 mesa
+let filtro=0,busqueda=''; // 0=todas, 1..5 mesa
 function pintarFiltros(){
   document.getElementById('filtros').innerHTML=[0,1,2,3,4,5].map(m=>'<button class="'+(filtro===m?'on':'')+'" onclick="filtro='+m+';pintar()">'+(m?'Mesa '+m:'Todas')+'</button>').join('');
 }
@@ -46,11 +47,16 @@ function pintar(){
     (p.estado==='Servido'?'<button class="verde" onclick="estado(\''+p.id+'\',\'Entregado\')">Entregado</button>':'')+
     '<button class="rojo" onclick="cancelar(\''+p.id+'\')">Cancelar</button></div>'
   ).join(''):'<p><b>Sin pedidos.</b></p>';
+  pintarProductos();
+}
+function pintarProductos(){
   const ag=agotados();
-  document.getElementById('productos').innerHTML=PRODUCTOS.map(p=>
-    '<div class="prod '+(ag.includes(p.id)?'agotado':'')+'"><span>'+p.nombre+'</span>'+
-    '<button class="'+(ag.includes(p.id)?'verde':'gris')+'" onclick="toggle('+p.id+')">'+(ag.includes(p.id)?'Volver a poner':'Marcar agotado')+'</button></div>'
-  ).join('');
+  const q=busqueda.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+  const lista=PRODUCTOS.filter(p=>!q||(p.nombre+' '+p.cat).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').includes(q));
+  document.getElementById('productos').innerHTML=lista.length?lista.map(p=>
+    '<div class="prod '+(ag.includes(p.id)?'agotado':'')+'"><span><b>'+p.nombre+'</b><br><small>'+p.cat+(ag.includes(p.id)?' · ACABADO':'')+'</small></span>'+
+    '<button class="'+(ag.includes(p.id)?'verde':'rojo')+'" onclick="toggle('+p.id+')">'+(ag.includes(p.id)?'Volver a poner':'Marcar acabado')+'</button></div>'
+  ).join(''):'<p><b>Sin resultados.</b></p>';
 }
 async function estado(id,e){try{await actualizarEstado(id,e)}catch(err){alert('No se pudo guardar')}pintar()}
 function cancelar(id){if(!confirm('¿Cancelar este pedido?'))return;estado(id,'Cancelado')}

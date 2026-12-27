@@ -12,7 +12,7 @@ main{max-width:760px;margin:auto;padding:10px 16px 20px}h2{font-size:34px;color:
 .p b{font-size:21px}.desc{font-family:Arial;color:#cbb99e;margin-top:5px}.precio{font-size:22px;color:#e8a33d;font-weight:bold;white-space:nowrap;text-align:right}
 button{background:#e8a33d;color:#201106;border:0;border-radius:12px;padding:12px 16px;font-weight:900;font-size:17px;font-family:Arial;cursor:pointer}button:disabled{opacity:.4}
 .qty{display:flex;gap:8px;align-items:center;margin-top:10px}.qty span{font-family:Arial;font-weight:900;font-size:20px;min-width:28px;text-align:center}
-.agotado{opacity:.45}.bar{position:sticky;bottom:12px;max-width:736px;margin:20px auto;background:#f5ead9;color:#201106;border-radius:18px;padding:14px;display:flex;justify-content:space-between;align-items:center;gap:10px;font-family:Arial;font-weight:bold;box-shadow:0 10px 40px #000}
+.agotado{opacity:.55}.acabado{display:inline-block;background:#c0392b;color:#fff;font-family:Arial;font-weight:900;padding:6px 14px;border-radius:999px;margin-top:8px;font-size:17px;letter-spacing:1px}.agotado b{text-decoration:line-through}.bar{position:sticky;bottom:12px;max-width:736px;margin:20px auto;background:#f5ead9;color:#201106;border-radius:18px;padding:14px;display:flex;justify-content:space-between;align-items:center;gap:10px;font-family:Arial;font-weight:bold;box-shadow:0 10px 40px #000}
 .rating{text-align:center;background:#241a12;border:1px solid #3d2817;border-radius:22px;padding:28px;margin:40px 0}.stars{font-size:42px;color:#e8a33d;letter-spacing:6px}
 .estado{background:#241a12;border:2px solid #e8a33d;border-radius:18px;padding:18px;margin:16px 0;font-family:Arial;font-size:19px}
 .linea{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:5px 0}.linea .imp{white-space:nowrap;font-weight:bold;text-align:right;color:#e8a33d}
@@ -39,7 +39,7 @@ function pintar(){
   document.getElementById('lista').innerHTML=cats.map(cat=>'<h2 id="'+cat.replaceAll(' ','-')+'">'+cat+'</h2>'+
     PRODUCTOS.filter(p=>p.cat===cat).map(p=>{
       const fuera=ag.includes(p.id), c=carrito[p.id]||0;
-      return '<div class="p '+(fuera?'agotado':'')+'"><div><b>'+p.nombre+'</b><div class="desc">'+p.desc+(fuera?' · AGOTADO':'')+'</div></div>'+
+      return '<div class="p '+(fuera?'agotado':'')+'"><div><b>'+p.nombre+'</b><div class="desc">'+p.desc+'</div>'+(fuera?'<span class="acabado">ACABADO</span>':'')+'</div>'+
       '<div><div class="precio">'+euros(p.precio)+'</div><div class="qty"><button '+(fuera||!c?'disabled':'')+' onclick="cambiar('+p.id+',-1)">−</button><span>'+c+'</span><button '+(fuera?'disabled':'')+' onclick="cambiar('+p.id+',1)">+</button></div></div></div>';
     }).join('')).join('');
   const total=Object.entries(carrito).reduce((s,[id,c])=>s+PRODUCTOS.find(p=>p.id==id).precio*c,0);

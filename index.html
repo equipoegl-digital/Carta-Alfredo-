@@ -1,0 +1,63 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Parrillas Alfredo — Carta</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Georgia,serif;background:#14100d;color:#f5ead9}
+.hero{min-height:68vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px 20px;background:radial-gradient(circle at 50% 30%,#8a2b12 0,#3a1408 45%,#14100d 78%)}
+.horns{font-size:64px}h1{font-size:52px;margin:8px;letter-spacing:2px;text-transform:uppercase}.sub{font-family:Arial;letter-spacing:4px;text-transform:uppercase;color:#e8a33d}
+.mesa{margin-top:22px;background:#e8a33d;color:#201106;font-family:Arial;font-weight:900;padding:12px 24px;border-radius:999px;font-size:22px}
+nav{position:sticky;top:0;background:#1d1510ee;padding:12px;display:flex;gap:8px;overflow:auto;z-index:5}
+nav a{color:#f5ead9;text-decoration:none;font-family:Arial;font-weight:bold;background:#332217;padding:10px 14px;border-radius:999px;white-space:nowrap}
+main{max-width:760px;margin:auto;padding:10px 16px 20px}h2{font-size:34px;color:#e8a33d;border-bottom:2px solid #5a3418;padding-bottom:8px;margin-top:42px}
+.p{display:flex;justify-content:space-between;gap:14px;background:linear-gradient(180deg,#241a12,#1b130d);border:1px solid #3d2817;border-radius:18px;padding:18px;margin:12px 0}
+.p b{font-size:21px}.desc{font-family:Arial;color:#cbb99e;margin-top:5px}.precio{font-size:22px;color:#e8a33d;font-weight:bold;white-space:nowrap;text-align:right}
+button{background:#e8a33d;color:#201106;border:0;border-radius:12px;padding:12px 16px;font-weight:900;font-size:17px;font-family:Arial;cursor:pointer}button:disabled{opacity:.4}
+.qty{display:flex;gap:8px;align-items:center;margin-top:10px}.qty span{font-family:Arial;font-weight:900;font-size:20px;min-width:28px;text-align:center}
+.agotado{opacity:.45}.bar{position:sticky;bottom:12px;max-width:736px;margin:20px auto;background:#f5ead9;color:#201106;border-radius:18px;padding:14px;display:flex;justify-content:space-between;align-items:center;gap:10px;font-family:Arial;font-weight:bold;box-shadow:0 10px 40px #000}
+.rating{text-align:center;background:#241a12;border:1px solid #3d2817;border-radius:22px;padding:28px;margin:40px 0}.stars{font-size:42px;color:#e8a33d;letter-spacing:6px}
+.estado{background:#241a12;border:2px solid #e8a33d;border-radius:18px;padding:18px;margin:16px 0;font-family:Arial;font-size:19px}
+</style></head><body>
+<section class="hero"><div class="horns">♉</div><div class="sub">Cocina a la brasa</div><h1>Parrillas<br>Alfredo</h1><p>Carne a fuego lento, sabor de verdad.</p><div class="mesa" id="mesa"></div></section>
+<nav><a href="#Entrantes">Entrantes</a><a href="#Parrilla">Parrilla</a><a href="#Para-compartir">Para compartir</a><a href="#Guarniciones">Guarniciones</a><a href="#Postres">Postres</a><a href="#Bebidas">Bebidas</a></nav>
+<main><div id="miPedido"></div><div id="lista"></div>
+<section class="rating"><div class="stars">★★★★★</div><h2 style="border:0">¿Te ha gustado?</h2><p>Valóranos en Google, nos ayuda muchísimo.</p><button onclick="alert('En la carta de cada local, este botón abre directamente su ficha de Google.')">Valorar en Google</button></section>
+<div class="bar"><span id="total">Sin productos</span><button id="enviar" onclick="pedir()">Enviar pedido</button></div></main>
+<script src="datos.js"></script>
+<script>
+const mesaRaw=parseInt(new URLSearchParams(location.search).get('mesa'),10);
+const mesa=(mesaRaw>=1&&mesaRaw<=5)?mesaRaw:1;
+document.getElementById('mesa').textContent='Mesa '+mesa;
+let carrito={}, enviando=false;
+function pintar(){
+  const ag=agotados();
+  // Si cocina agota algo que estaba en el carrito, se quita solo.
+  Object.keys(carrito).forEach(id=>{if(ag.includes(+id))delete carrito[id]});
+  const cats=[...new Set(PRODUCTOS.map(p=>p.cat))];
+  document.getElementById('lista').innerHTML=cats.map(cat=>'<h2 id="'+cat.replaceAll(' ','-')+'">'+cat+'</h2>'+
+    PRODUCTOS.filter(p=>p.cat===cat).map(p=>{
+      const fuera=ag.includes(p.id), c=carrito[p.id]||0;
+      return '<div class="p '+(fuera?'agotado':'')+'"><div><b>'+p.nombre+'</b><div class="desc">'+p.desc+(fuera?' · AGOTADO':'')+'</div></div>'+
+      '<div><div class="precio">'+euros(p.precio)+'</div><div class="qty"><button '+(fuera||!c?'disabled':'')+' onclick="cambiar('+p.id+',-1)">−</button><span>'+c+'</span><button '+(fuera?'disabled':'')+' onclick="cambiar('+p.id+',1)">+</button></div></div></div>';
+    }).join('')).join('');
+  const total=Object.entries(carrito).reduce((s,[id,c])=>s+PRODUCTOS.find(p=>p.id==id).precio*c,0);
+  const n=Object.values(carrito).reduce((s,c)=>s+c,0);
+  document.getElementById('total').textContent=n?(n+' producto(s) · '+euros(total)):'Sin productos';
+  document.getElementById('enviar').disabled=!n||enviando;
+  const mios=pedidos().filter(p=>p.mesa===mesa&&p.estado!=='Servido'&&p.estado!=='Cancelado');
+  document.getElementById('miPedido').innerHTML=mios.map(p=>'<div class="estado"><b>Tu pedido: '+p.estado+'</b><br>'+p.items.map(x=>x.cantidad+' x '+x.nombre).join('<br>')+'<br><b>'+euros(p.total)+'</b></div>').join('');
+}
+function cambiar(id,d){carrito[id]=Math.max(0,(carrito[id]||0)+d);if(!carrito[id])delete carrito[id];pintar()}
+function pedir(){
+  if(enviando)return;
+  const ag=agotados();
+  const items=Object.entries(carrito).filter(([id])=>!ag.includes(+id)).map(([id,c])=>{const p=PRODUCTOS.find(x=>x.id==id);return{id:p.id,nombre:p.nombre,precio:p.precio,cantidad:c}});
+  if(!items.length){alert('Elige algo primero');pintar();return}
+  enviando=true;pintar();
+  const lista=pedidos();
+  lista.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),mesa:mesa,items:items,total:Math.round(items.reduce((s,x)=>s+x.precio*x.cantidad,0)*100)/100,estado:'Recibido',hora:new Date().toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'})});
+  guardar(CLAVE_PEDIDOS,lista);
+  carrito={};enviando=false;pintar();
+  alert('Pedido enviado a cocina. Gracias.');
+  window.scrollTo({top:document.querySelector('nav').offsetTop,behavior:'smooth'});
+}
+window.addEventListener('storage',pintar);setInterval(pintar,3000);pintar();
+</script></body></html>

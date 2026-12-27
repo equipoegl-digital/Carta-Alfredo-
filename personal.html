@@ -1,0 +1,52 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Personal — Parrillas Alfredo</title>
+<style>
+body{margin:0;font-family:Arial;background:#f7f2e8;color:#16100b;font-size:24px}
+header{background:#201106;color:#f5ead9;padding:20px}header h1{margin:0;font-size:38px}
+main{padding:16px;max-width:900px;margin:auto}h2{font-size:34px}
+.pedido{background:#fff;border:5px solid #201106;border-radius:18px;padding:18px;margin:16px 0}
+.pedido.listo{border-color:#1a7f37;background:#eaffef}.pedido.cocina{border-color:#e8a33d}
+.mesa{font-size:52px;font-weight:900}.estado{font-size:30px;font-weight:900}
+button{font-size:24px;padding:16px 20px;margin:6px;border-radius:14px;font-weight:900;border:0;background:#e8a33d;cursor:pointer}
+button.verde{background:#1a7f37;color:#fff}button.rojo{background:#c0392b;color:#fff}button.gris{background:#ddd}
+.prod{background:#fff;border-radius:14px;padding:14px;margin:10px 0;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.agotado{opacity:.5}.filtros button{font-size:20px;padding:10px 14px}.filtros button.on{background:#201106;color:#fff}
+</style></head><body>
+<header><h1>PERSONAL / COCINA</h1><div>Parrillas Alfredo</div></header>
+<main>
+<h2>Pedidos</h2>
+<div class="filtros" id="filtros"></div>
+<div id="pedidos"></div>
+<h2>Productos agotados</h2>
+<div id="productos"></div>
+</main>
+<script src="datos.js"></script>
+<script>
+let filtro=0; // 0=todas, 1..5 mesa
+function pintarFiltros(){
+  document.getElementById('filtros').innerHTML=[0,1,2,3,4,5].map(m=>'<button class="'+(filtro===m?'on':'')+'" onclick="filtro='+m+';pintar()">'+(m?'Mesa '+m:'Todas')+'</button>').join('');
+}
+function pintar(){
+  pintarFiltros();
+  const lista=pedidos().filter(p=>p.estado!=='Servido'&&p.estado!=='Cancelado'&&(!filtro||p.mesa===filtro));
+  document.getElementById('pedidos').innerHTML=lista.length?lista.map(p=>
+    '<div class="pedido '+(p.estado==='Listo'?'listo':p.estado==='En cocina'?'cocina':'')+'">'+
+    '<div class="mesa">MESA '+p.mesa+'</div>'+
+    p.items.map(x=>'<div><b>'+x.cantidad+' x</b> '+x.nombre+'</div>').join('')+
+    '<div class="estado">'+euros(p.total)+' · '+p.estado+' · '+(p.hora||'')+'</div>'+
+    (p.estado==='Recibido'?'<button onclick="estado(\''+p.id+'\',\'En cocina\')">En cocina</button>':'')+
+    (p.estado==='En cocina'?'<button class="verde" onclick="estado(\''+p.id+'\',\'Listo\')">Listo</button>':'')+
+    (p.estado==='Listo'?'<button class="verde" onclick="estado(\''+p.id+'\',\'Servido\')">Servido</button>':'')+
+    '<button class="rojo" onclick="cancelar(\''+p.id+'\')">Cancelar</button></div>'
+  ).join(''):'<p><b>Sin pedidos.</b></p>';
+  const ag=agotados();
+  document.getElementById('productos').innerHTML=PRODUCTOS.map(p=>
+    '<div class="prod '+(ag.includes(p.id)?'agotado':'')+'"><span>'+p.nombre+'</span>'+
+    '<button class="'+(ag.includes(p.id)?'verde':'gris')+'" onclick="toggle('+p.id+')">'+(ag.includes(p.id)?'Volver a poner':'Marcar agotado')+'</button></div>'
+  ).join('');
+}
+function estado(id,e){const l=pedidos();const p=l.find(x=>x.id===id);if(!p)return;p.estado=e;guardar(CLAVE_PEDIDOS,l);pintar()}
+function cancelar(id){if(!confirm('¿Cancelar este pedido?'))return;estado(id,'Cancelado')}
+function toggle(id){let a=agotados();a=a.includes(id)?a.filter(x=>x!==id):a.concat(id);guardar(CLAVE_AGOTADOS,a);pintar()}
+window.addEventListener('storage',pintar);setInterval(pintar,2000);pintar();
+</script></body></html>

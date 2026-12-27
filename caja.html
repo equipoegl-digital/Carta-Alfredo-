@@ -34,5 +34,5 @@ function recibo(m){var c=cuentaMesa(m);
  "<div class=suma><span>TOTAL</span><span>"+euros(c.total)+"</span></div><p style=text-align:center>IVA incluido · Gracias por su visita</p>";
  window.print()}
 async function cobrar(m,t){if(!confirm("Mesa "+m+" ha pagado "+euros(t)+"? Se limpiara su historial."))return;try{await cobrarMesa(m)}catch(e){alert("No se pudo cobrar")}pintar()}
-window.addEventListener("storage",pintar);iniciarDatos(pintar);
+window.addEventListener("storage",pintar);protegerConPin(function(){iniciarDatos(pintar)});
 </script></body></html>

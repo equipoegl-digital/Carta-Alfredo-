@@ -15,6 +15,9 @@ button{background:#e8a33d;color:#201106;border:0;border-radius:12px;padding:12px
 .agotado{opacity:.45}.bar{position:sticky;bottom:12px;max-width:736px;margin:20px auto;background:#f5ead9;color:#201106;border-radius:18px;padding:14px;display:flex;justify-content:space-between;align-items:center;gap:10px;font-family:Arial;font-weight:bold;box-shadow:0 10px 40px #000}
 .rating{text-align:center;background:#241a12;border:1px solid #3d2817;border-radius:22px;padding:28px;margin:40px 0}.stars{font-size:42px;color:#e8a33d;letter-spacing:6px}
 .estado{background:#241a12;border:2px solid #e8a33d;border-radius:18px;padding:18px;margin:16px 0;font-family:Arial;font-size:19px}
+.linea{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:5px 0}.linea .imp{white-space:nowrap;font-weight:bold;text-align:right;color:#e8a33d}
+.suma{display:flex;justify-content:space-between;align-items:baseline;gap:16px;border-top:2px solid #e8a33d;margin-top:10px;padding-top:10px;font-weight:900}.suma .imp{white-space:nowrap;text-align:right}
+.suma.final{font-size:26px;border-top-width:3px}
 </style></head><body>
 <section class="hero"><div class="horns">♉</div><div class="sub">Cocina a la brasa</div><h1>Parrillas<br>Alfredo</h1><p>Carne a fuego lento, sabor de verdad.</p><div class="mesa" id="mesa"></div></section>
 <nav><a href="#Entrantes">Entrantes</a><a href="#Parrilla">Parrilla</a><a href="#Para-compartir">Para compartir</a><a href="#Guarniciones">Guarniciones</a><a href="#Postres">Postres</a><a href="#Bebidas">Bebidas</a></nav>
@@ -45,7 +48,7 @@ function pintar(){
   document.getElementById('enviar').disabled=!n||enviando;
   const mios=pedidos().filter(p=>p.mesa===mesa&&p.estado!=='Cancelado'&&p.estado!=='Cobrado');
   const totalPagar=mios.reduce((s,p)=>s+(p.total||0),0);
-  document.getElementById('miPedido').innerHTML=mios.length?'<div class="estado"><b>Historial de tu mesa</b>'+mios.map(p=>'<hr><b>Pedido: '+p.estado+'</b> '+(p.hora||'')+'<br>'+p.items.map(x=>x.cantidad+' x '+x.nombre+' — '+euros(x.precio*x.cantidad)).join('<br>')+'<br><b>'+euros(p.total)+'</b>').join('')+'<hr><b style="font-size:24px">Total a pagar: '+euros(totalPagar)+'</b></div>':'';
+  document.getElementById('miPedido').innerHTML=mios.length?'<div class="estado"><b>Historial de tu mesa</b>'+mios.map(p=>'<hr><b>Pedido: '+p.estado+'</b> '+(p.hora||'')+p.items.map(x=>'<div class="linea"><span>'+x.cantidad+' x '+x.nombre+'</span><span class="imp">'+euros(x.precio*x.cantidad)+'</span></div>').join('')+'<div class="suma"><span>Suma del pedido</span><span class="imp">'+euros(p.total)+'</span></div>').join('')+'<div class="suma final"><span>Total a pagar</span><span class="imp">'+euros(totalPagar)+'</span></div></div>':'';
 }
 function cambiar(id,d){carrito[id]=Math.max(0,(carrito[id]||0)+d);if(!carrito[id])delete carrito[id];pintar()}
 async function pedir(){

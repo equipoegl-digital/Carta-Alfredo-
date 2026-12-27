@@ -22,9 +22,9 @@ button{background:#e8a33d;color:#201106;border:0;border-radius:12px;padding:12px
 </style></head><body>
 <section class="hero"><div class="horns">♉</div><div class="sub">Cocina a la brasa</div><h1>Parrillas<br>Alfredo</h1><p>Carne a fuego lento, sabor de verdad.</p><div class="mesa" id="mesa"></div></section>
 <nav><a href="#Entrantes">Entrantes</a><a href="#Parrilla">Parrilla</a><a href="#Para-compartir">Para compartir</a><a href="#Guarniciones">Guarniciones</a><a href="#Postres">Postres</a><a href="#Bebidas">Bebidas</a></nav>
-<main><div id="miPedido"></div><div id="lista"></div>
+<main><section class="especificaciones"><label for="especificaciones">Especificaciones (opcional)</label><p>Escribe aquí el punto de la carne o cualquier cambio.</p><textarea id="especificaciones" maxlength="500" placeholder="Ejemplo: chuletón al punto, sin cebolla"></textarea></section>
+<div id="miPedido"></div><div id="lista"></div>
 <section class="rating"><div class="stars">★★★★★</div><h2 style="border:0">¿Te ha gustado?</h2><p>Valóranos en Google, nos ayuda muchísimo.</p><button onclick="alert('En la carta de cada local, este botón abre directamente su ficha de Google.')">Valorar en Google</button></section>
-<section class="especificaciones"><label for="especificaciones">Especificaciones (opcional)</label><p>Escribe aquí el punto de la carne o cualquier cambio.</p><textarea id="especificaciones" maxlength="500" placeholder="Ejemplo: chuletón al punto, sin cebolla"></textarea></section>
 <div class="bar"><span id="total">Sin productos</span><button id="enviar" onclick="pedir()">Enviar pedido</button></div></main>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <script src="datos.js"></script>

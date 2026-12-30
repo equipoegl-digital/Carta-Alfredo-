@@ -4,7 +4,8 @@ service cloud.firestore {
     // DEMO sin login: estas reglas limitan la forma de los datos, pero no
     // sustituyen a la autenticación. Antes de venderla a un local real hay
     // que añadir Firebase Auth para el personal y reglas estrictas, porque
-    // el código de mesa y el PIN viven en código público.
+    // el código de mesa vive en datos legibles y la contraseña de
+    // personal solo como huella en código público.
     match /locales/{localId}/pedidos/{pedidoId} {
       allow read: if true;
       allow create: if request.resource.data.mesa is int
@@ -13,6 +14,8 @@ service cloud.firestore {
         && request.resource.data.sesion.matches('[0-9]{4}')
         && request.resource.data.estado == 'Recibido'
         && request.resource.data.items is list
+        && request.resource.data.items.size() >= 1
+        && request.resource.data.items.size() <= 30
         && request.resource.data.total is number;
       allow update: if request.resource.data.diff(resource.data).affectedKeys().hasOnly(['estado'])
         && request.resource.data.estado in ['Recibido', 'En cocina', 'Listo', 'Servido', 'Entregado', 'Cancelado', 'Cobrado'];

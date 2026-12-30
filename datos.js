@@ -1,25 +1,53 @@
 const PRODUCTOS=[{"id": 1, "cat": "Entrantes", "nombre": "Croquetas de jamón ibérico", "desc": "Cremosas, con alioli suave", "precio": 7.9}, {"id": 2, "cat": "Entrantes", "nombre": "Croquetas de boletus", "desc": "Con parmesano rallado", "precio": 7.5}, {"id": 3, "cat": "Entrantes", "nombre": "Patatas bravas Alfredo", "desc": "Salsa brava casera y alioli", "precio": 6.5}, {"id": 4, "cat": "Entrantes", "nombre": "Pimientos de Padrón", "desc": "Sal en escamas", "precio": 6.9}, {"id": 5, "cat": "Entrantes", "nombre": "Chorizo criollo a la brasa", "desc": "Con chimichurri", "precio": 7.9}, {"id": 6, "cat": "Entrantes", "nombre": "Morcilla a la brasa", "desc": "Con pimientos asados", "precio": 7.5}, {"id": 7, "cat": "Entrantes", "nombre": "Queso provolone a la brasa", "desc": "Orégano y pan tostado", "precio": 8.9}, {"id": 8, "cat": "Entrantes", "nombre": "Gambas al ajillo", "desc": "Aceite de oliva, ajo y guindilla", "precio": 11.9}, {"id": 9, "cat": "Entrantes", "nombre": "Calamares a la andaluza", "desc": "Con alioli de limón", "precio": 10.9}, {"id": 10, "cat": "Entrantes", "nombre": "Mejillones al vapor", "desc": "Con laurel y limón", "precio": 9.9}, {"id": 11, "cat": "Entrantes", "nombre": "Ensalada mixta", "desc": "Tomate, cebolla, huevo y atún", "precio": 7.5}, {"id": 12, "cat": "Entrantes", "nombre": "Ensalada César con pollo", "desc": "Pollo a la parrilla, parmesano y picatostes", "precio": 9.5}, {"id": 13, "cat": "Entrantes", "nombre": "Tomate con ventresca", "desc": "Cebolla morada y aceite de oliva virgen", "precio": 10.5}, {"id": 14, "cat": "Entrantes", "nombre": "Sopa del día", "desc": "Pregunta al camarero", "precio": 5.9}, {"id": 15, "cat": "Entrantes", "nombre": "Pan de la casa con alioli", "desc": "Pan tostado a la brasa", "precio": 3.5}, {"id": 16, "cat": "Parrilla", "nombre": "Chuletón a la brasa", "desc": "Madurado, para compartir o no", "precio": 24.9}, {"id": 17, "cat": "Parrilla", "nombre": "Entrecot de ternera", "desc": "Con patatas fritas caseras", "precio": 18.9}, {"id": 18, "cat": "Parrilla", "nombre": "Solomillo de ternera", "desc": "Con salsa de pimienta o roquefort", "precio": 21.9}, {"id": 19, "cat": "Parrilla", "nombre": "Churrasco de ternera", "desc": "Con patatas y ensalada", "precio": 13.5}, {"id": 20, "cat": "Parrilla", "nombre": "Costillas BBQ", "desc": "Glaseadas a fuego lento", "precio": 15.9}, {"id": 21, "cat": "Parrilla", "nombre": "Secreto ibérico", "desc": "Con pimientos asados", "precio": 16.5}, {"id": 22, "cat": "Parrilla", "nombre": "Pluma ibérica", "desc": "A la brasa, sal en escamas", "precio": 17.9}, {"id": 23, "cat": "Parrilla", "nombre": "Presa ibérica", "desc": "Con patatas panadera", "precio": 16.9}, {"id": 24, "cat": "Parrilla", "nombre": "Pollo a la parrilla", "desc": "Marinado de la casa", "precio": 11.9}, {"id": 25, "cat": "Parrilla", "nombre": "Muslos de pollo a la brasa", "desc": "Con chimichurri suave", "precio": 10.9}, {"id": 26, "cat": "Parrilla", "nombre": "Brocheta mixta", "desc": "Ternera, pollo y verduras", "precio": 14.9}, {"id": 27, "cat": "Parrilla", "nombre": "Brocheta de cordero", "desc": "Con verduras a la brasa", "precio": 16.9}, {"id": 28, "cat": "Parrilla", "nombre": "Chuletillas de cordero", "desc": "Con patatas y pimientos", "precio": 18.5}, {"id": 29, "cat": "Parrilla", "nombre": "Hamburguesa Alfredo", "desc": "Ternera, queso, bacon y patatas", "precio": 12.9}, {"id": 30, "cat": "Parrilla", "nombre": "Salmón a la parrilla", "desc": "Con verduras salteadas", "precio": 16.9}, {"id": 31, "cat": "Parrilla", "nombre": "Dorada a la brasa", "desc": "Con ensalada y limón", "precio": 17.9}, {"id": 32, "cat": "Parrilla", "nombre": "Pulpo a la brasa", "desc": "Patata confitada y pimentón", "precio": 19.9}, {"id": 33, "cat": "Para compartir", "nombre": "Parrillada Alfredo", "desc": "Churrasco, costillas, criollo y pollo", "precio": 34.9}, {"id": 34, "cat": "Para compartir", "nombre": "Parrillada familiar", "desc": "Para 4 personas: ternera, pollo, costillas y criollo", "precio": 54.9}, {"id": 35, "cat": "Para compartir", "nombre": "Tabla de ibéricos y quesos", "desc": "Para 2-3 personas", "precio": 18.9}, {"id": 36, "cat": "Para compartir", "nombre": "Tabla de quesos", "desc": "Con membrillo y nueces", "precio": 14.9}, {"id": 37, "cat": "Para compartir", "nombre": "Huevos rotos con jamón", "desc": "Patatas caseras", "precio": 11.5}, {"id": 38, "cat": "Para compartir", "nombre": "Huevos rotos con chistorra", "desc": "Patatas caseras", "precio": 11.9}, {"id": 39, "cat": "Para compartir", "nombre": "Fritura mixta", "desc": "Calamares, gambas y pescado", "precio": 19.9}, {"id": 40, "cat": "Para compartir", "nombre": "Nachos Alfredo", "desc": "Queso fundido, guacamole y pico de gallo", "precio": 10.9}, {"id": 41, "cat": "Guarniciones", "nombre": "Patatas fritas caseras", "desc": "Con sal en escamas", "precio": 4.5}, {"id": 42, "cat": "Guarniciones", "nombre": "Patatas panadera", "desc": "Con cebolla y pimiento", "precio": 4.9}, {"id": 43, "cat": "Guarniciones", "nombre": "Verduras a la brasa", "desc": "Calabacín, pimiento, cebolla y champiñón", "precio": 5.9}, {"id": 44, "cat": "Guarniciones", "nombre": "Ensalada de guarnición", "desc": "Lechuga, tomate y cebolla", "precio": 3.9}, {"id": 45, "cat": "Guarniciones", "nombre": "Arroz blanco", "desc": "Suelto, con ajo", "precio": 3.5}, {"id": 46, "cat": "Guarniciones", "nombre": "Champiñones a la brasa", "desc": "Con ajo y perejil", "precio": 5.5}, {"id": 47, "cat": "Guarniciones", "nombre": "Mazorca a la brasa", "desc": "Con mantequilla y sal", "precio": 4.5}, {"id": 48, "cat": "Guarniciones", "nombre": "Salsa chimichurri extra", "desc": "Casera", "precio": 1.5}, {"id": 49, "cat": "Guarniciones", "nombre": "Salsa BBQ extra", "desc": "Casera", "precio": 1.5}, {"id": 50, "cat": "Guarniciones", "nombre": "Alioli extra", "desc": "Casero", "precio": 1.5}, {"id": 51, "cat": "Postres", "nombre": "Tarta de queso al horno", "desc": "Con frutos rojos", "precio": 5.5}, {"id": 52, "cat": "Postres", "nombre": "Brownie con helado", "desc": "Chocolate caliente", "precio": 5.9}, {"id": 53, "cat": "Postres", "nombre": "Flan casero", "desc": "Caramelo tostado", "precio": 4.5}, {"id": 54, "cat": "Postres", "nombre": "Tiramisú", "desc": "Clásico italiano", "precio": 5.9}, {"id": 55, "cat": "Postres", "nombre": "Arroz con leche", "desc": "Con canela", "precio": 4.5}, {"id": 56, "cat": "Postres", "nombre": "Helado artesano", "desc": "Vainilla, chocolate o fresa", "precio": 4.9}, {"id": 57, "cat": "Postres", "nombre": "Fruta de temporada", "desc": "Según mercado", "precio": 4.5}, {"id": 58, "cat": "Postres", "nombre": "Coulant de chocolate", "desc": "Corazón fundido, con helado", "precio": 6.5}, {"id": 59, "cat": "Bebidas", "nombre": "Agua mineral", "desc": "50 cl", "precio": 1.5}, {"id": 60, "cat": "Bebidas", "nombre": "Agua con gas", "desc": "50 cl", "precio": 1.8}, {"id": 61, "cat": "Bebidas", "nombre": "Refresco", "desc": "Coca-Cola, Fanta, Sprite", "precio": 2.5}, {"id": 62, "cat": "Bebidas", "nombre": "Zumo natural de naranja", "desc": "Recién exprimido", "precio": 3.5}, {"id": 63, "cat": "Bebidas", "nombre": "Cerveza de barril", "desc": "Caña", "precio": 2.8}, {"id": 64, "cat": "Bebidas", "nombre": "Cerveza botellín", "desc": "33 cl", "precio": 3.0}, {"id": 65, "cat": "Bebidas", "nombre": "Cerveza sin alcohol", "desc": "33 cl", "precio": 2.8}, {"id": 66, "cat": "Bebidas", "nombre": "Vino de la casa", "desc": "Copa", "precio": 3.5}, {"id": 67, "cat": "Bebidas", "nombre": "Botella vino tinto", "desc": "Rioja o Ribera", "precio": 16.9}, {"id": 68, "cat": "Bebidas", "nombre": "Botella vino blanco", "desc": "Albariño o Rueda", "precio": 15.9}, {"id": 69, "cat": "Bebidas", "nombre": "Tinto de verano", "desc": "Con limón o gaseosa", "precio": 3.5}, {"id": 70, "cat": "Bebidas", "nombre": "Sangría", "desc": "Jarra 1 litro", "precio": 12.9}, {"id": 71, "cat": "Bebidas", "nombre": "Café", "desc": "Solo, con leche o cortado", "precio": 1.6}, {"id": 72, "cat": "Bebidas", "nombre": "Café con hielo", "desc": "", "precio": 1.8}, {"id": 73, "cat": "Bebidas", "nombre": "Infusión", "desc": "Té, manzanilla o poleo", "precio": 1.8}];
-// === PIN PERSONAL / CAJA ===
-// Cambia aquí la contraseña de camareros y caja.
-const PIN_PERSONAL='enol';
+// === CONTRASEÑA PERSONAL / CAJA ===
+// La contraseña no va escrita en el código: solo su huella SHA-256.
+// Para cambiarla, calcula la huella de la nueva con el mismo texto inicial
+// 'carta-alfredo-personal-v2:' delante y sustituye el valor de abajo.
+const HUELLA_CONTRASENA_PERSONAL='33c0065c599a69dc8020d5f8324b0e1e31b4cc549b323f05729334d01abf49b5';
+async function huellaTexto(texto){
+  const datos=new TextEncoder().encode(texto);
+  const resumen=await crypto.subtle.digest('SHA-256',datos);
+  return [...new Uint8Array(resumen)].map(b=>b.toString(16).padStart(2,'0')).join('');
+}
 function protegerConPin(alEntrar){
-  const clave='pin-personal-ok-enol-'+(new URLSearchParams(location.search).get('local')||'alfredo');
-  try{if(sessionStorage.getItem(clave)==='1'){alEntrar();return}}catch(e){}
+  const local=(new URLSearchParams(location.search).get('local')||'alfredo');
+  const clave='personal-ok-v2-'+local, claveIntentos='personal-intentos-v2-'+local;
+  try{
+    const hasta=Number(sessionStorage.getItem(clave)||0);
+    if(hasta>Date.now()){alEntrar();return}
+  }catch(e){}
   const capa=document.createElement('div');
   capa.style.cssText='position:fixed;inset:0;background:#201106;color:#f5ead9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;z-index:9999;font-family:Arial;padding:24px;text-align:center';
-  capa.innerHTML='<h1 style="margin:0;font-size:40px">🔒 Personal</h1><p style="font-size:24px;margin:0">Introduce la contraseña</p>'
-    +'<input id="pinInput" type="password" inputmode="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="24" placeholder="Contraseña" style="font-size:36px;padding:16px;width:min(320px,90vw);text-align:center;border-radius:14px;border:0;letter-spacing:8px">'
+  capa.innerHTML='<h1 style="margin:0;font-size:40px">🔒 Personal</h1><p style="font-size:24px;margin:0">Introduce la contraseña de personal</p>'
+    +'<input id="pinInput" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="40" placeholder="Contraseña" style="font-size:30px;padding:16px;width:min(380px,90vw);text-align:center;border-radius:14px;border:0">'
     +'<button id="pinBtn" style="font-size:28px;padding:16px 42px;border-radius:14px;border:0;background:#e8a33d;font-weight:900;cursor:pointer">Entrar</button>'
     +'<div id="pinError" style="color:#ff9c9c;font-size:22px;font-weight:bold;min-height:28px"></div>';
   document.body.appendChild(capa);
-  const input=capa.querySelector('#pinInput'),error=capa.querySelector('#pinError');
-  function comprobar(){
-    if(input.value.trim().toLowerCase()===String(PIN_PERSONAL).toLowerCase()){
-      try{sessionStorage.setItem(clave,'1')}catch(e){}
+  const input=capa.querySelector('#pinInput'),error=capa.querySelector('#pinError'),boton=capa.querySelector('#pinBtn');
+  function leerIntentos(){try{return JSON.parse(localStorage.getItem(claveIntentos))||{fallos:0,bloqueoHasta:0}}catch(e){return{fallos:0,bloqueoHasta:0}}}
+  function guardarIntentos(v){try{localStorage.setItem(claveIntentos,JSON.stringify(v))}catch(e){}}
+  async function comprobar(){
+    const intentos=leerIntentos();
+    const espera=Math.ceil((intentos.bloqueoHasta-Date.now())/1000);
+    if(espera>0){error.textContent='Demasiados intentos. Espera '+espera+' segundos.';return}
+    boton.disabled=true;
+    let correcta=false;
+    try{correcta=(await huellaTexto('carta-alfredo-personal-v2:'+input.value.trim()))===HUELLA_CONTRASENA_PERSONAL}catch(e){}
+    boton.disabled=false;
+    if(correcta){
+      guardarIntentos({fallos:0,bloqueoHasta:0});
+      // Sesión de personal de 8 horas en esta pestaña.
+      try{sessionStorage.setItem(clave,String(Date.now()+8*60*60*1000))}catch(e){}
       capa.remove();alEntrar();
-    }else{error.textContent='Contraseña incorrecta';input.value='';input.focus()}
+    }else{
+      intentos.fallos=(intentos.fallos||0)+1;
+      if(intentos.fallos>=5){intentos.bloqueoHasta=Date.now()+5*60*1000;intentos.fallos=0;error.textContent='Demasiados intentos. Bloqueado 5 minutos.'}
+      else error.textContent='Contraseña incorrecta';
+      guardarIntentos(intentos);
+      input.value='';input.focus();
+    }
   }
-  capa.querySelector('#pinBtn').addEventListener('click',comprobar);
+  boton.addEventListener('click',comprobar);
   input.addEventListener('keydown',e=>{if(e.key==='Enter')comprobar()});
   input.focus();
 }
@@ -91,6 +119,58 @@ async function validarCodigoMesa(mesa,codigo){
 }
 function escaparHtml(v){return String(v||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function euros(n){return Number(n||0).toFixed(2).replace('.',',')+' €'}
+// === PRECIOS FIJADOS POR EL SISTEMA ===
+// El móvil del cliente solo dice qué producto (id) y cuántos. El nombre y el
+// precio salen siempre de PRODUCTOS, y el total se recalcula aquí y también
+// al mostrar/cobrar: aunque alguien altere un precio en su móvil o en un
+// pedido guardado, la cuenta usa el precio de la carta.
+function productoReal(item){
+  if(!item)return null;
+  return PRODUCTOS.find(p=>p.id===Number(item.id))||PRODUCTOS.find(p=>p.nombre===item.nombre)||null;
+}
+function nombreReal(item){const p=productoReal(item);return p?p.nombre:escaparHtml(item&&item.nombre||'Producto')}
+function precioReal(item){const p=productoReal(item);return p?p.precio:0}
+function cantidadReal(item){const n=Math.floor(Number(item&&item.cantidad));return Number.isFinite(n)?Math.min(20,Math.max(0,n)):0}
+function totalPedido(pedido){
+  const suma=(pedido&&Array.isArray(pedido.items)?pedido.items:[]).reduce((s,x)=>s+precioReal(x)*cantidadReal(x),0);
+  return Math.round(suma*100)/100;
+}
+function prepararPedido(pedido){
+  const porId={};
+  (Array.isArray(pedido.items)?pedido.items:[]).forEach(x=>{
+    const p=productoReal(x),cantidad=cantidadReal(x);
+    if(p&&cantidad>0)porId[p.id]=Math.min(20,(porId[p.id]||0)+cantidad);
+  });
+  const items=Object.entries(porId).map(([id,cantidad])=>{
+    const p=PRODUCTOS.find(x=>x.id===Number(id));
+    return{id:p.id,nombre:p.nombre,precio:p.precio,cantidad:cantidad};
+  });
+  if(!items.length)throw new Error('Elige algo primero');
+  if(items.reduce((s,x)=>s+x.cantidad,0)>60)throw new Error('Pedido demasiado grande. Habla con el camarero.');
+  return{...pedido,items:items,total:totalPedido({items:items})};
+}
+// === LÍMITE DE PEDIDOS SEGUIDOS ===
+// Por mesa y sesión: mínimo 30 segundos entre pedidos y máximo 5 pedidos
+// en 10 minutos. Al cobrar cambia la sesión y el contador empieza de cero.
+const ESPERA_ENTRE_PEDIDOS_MS=30*1000, MAX_PEDIDOS_10_MIN=5, VENTANA_PEDIDOS_MS=10*60*1000;
+function momentoPedido(p){
+  if(p.creadoEn&&typeof p.creadoEn.toMillis==='function')return p.creadoEn.toMillis();
+  return Number(p.creadoEnCliente)||0;
+}
+function comprobarLimitePedidos(mesa,sesion){
+  const ahora=Date.now();
+  const recientes=pedidos()
+    .filter(p=>p.mesa===mesa&&String(p.sesion||'')===String(sesion||''))
+    .map(momentoPedido).filter(t=>t>ahora-VENTANA_PEDIDOS_MS).sort((a,b)=>b-a);
+  let ultimo=recientes[0]||0;
+  try{ultimo=Math.max(ultimo,Number(localStorage.getItem(LOCAL_ID+'-ultimo-pedido-'+mesa+'-'+sesion)||0))}catch(e){}
+  if(ultimo&&ahora-ultimo<ESPERA_ENTRE_PEDIDOS_MS){
+    throw new Error('Espera '+Math.ceil((ESPERA_ENTRE_PEDIDOS_MS-(ahora-ultimo))/1000)+' segundos para pedir otra vez.');
+  }
+  if(recientes.length>=MAX_PEDIDOS_10_MIN){
+    throw new Error('Esta mesa ya ha hecho '+MAX_PEDIDOS_10_MIN+' pedidos en 10 minutos. Habla con el camarero.');
+  }
+}
 function iniciarDatos(alCambiar){
   if(FIREBASE_CONFIG&&window.firebase){
     try{
@@ -113,8 +193,16 @@ function iniciarDatos(alCambiar){
   alCambiar();
 }
 async function crearPedido(pedido){
-  if(_db){await _db.collection('locales').doc(LOCAL_ID).collection('pedidos').add({...pedido,creadoEn:firebase.firestore.FieldValue.serverTimestamp()});return}
-  const lista=pedidos();pedido.id=pedido.id||('p'+Date.now());lista.push(pedido);guardar(CLAVE_PEDIDOS,lista);
+  // Nombre, precio y total se reconstruyen desde la carta, nunca del cliente.
+  const limpio=prepararPedido(pedido);
+  comprobarLimitePedidos(limpio.mesa,limpio.sesion);
+  limpio.creadoEnCliente=Date.now();
+  if(_db){
+    await _db.collection('locales').doc(LOCAL_ID).collection('pedidos').add({...limpio,creadoEn:firebase.firestore.FieldValue.serverTimestamp()});
+  }else{
+    const lista=pedidos();limpio.id=limpio.id||('p'+Date.now());lista.push(limpio);guardar(CLAVE_PEDIDOS,lista);
+  }
+  try{localStorage.setItem(LOCAL_ID+'-ultimo-pedido-'+limpio.mesa+'-'+limpio.sesion,String(limpio.creadoEnCliente))}catch(e){}
 }
 async function actualizarEstado(id,estado){
   if(_db){await _db.collection('locales').doc(LOCAL_ID).collection('pedidos').doc(id).update({estado});return}

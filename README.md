@@ -30,9 +30,19 @@ Cada mesa tiene un código de 4 cifras:
 4. La página de Mesa 1 se bloquea sola: «Sesión cerrada».
 5. Escribe el código nuevo que muestra el camarero/caja y ya puedes pedir.
 
+## Más seguridad incluida
+- Contraseña de personal larga, guardada solo como huella SHA-256 en el
+  código (no se lee en claro), con bloqueo de 5 minutos tras 5 fallos y
+  sesión de 8 horas por pestaña.
+- Límite anti-inundación por mesa y sesión: mínimo 30 segundos entre
+  pedidos y máximo 5 pedidos en 10 minutos.
+- Precios fijados por el sistema: el móvil solo manda producto y cantidad;
+  nombre, precio y total salen de la carta al pedir, al mostrar y al cobrar.
+
 ## Importante antes de venderla a un local real
-Es una demo: Firestore está abierto sin login y el PIN de personal vive en
-el código público (`datos.js`). Antes de usarla con clientes reales hay que
-añadir autenticación del personal y reglas estrictas de Firestore.
+Es una demo: Firestore está abierto sin login, así que un técnico podría
+escribir datos directamente saltándose la página. Antes de usarla con
+clientes reales hay que añadir autenticación del personal y reglas
+estrictas de Firestore.
 Cada restaurante debe usar un `localId` distinto (`&local=nombre`) para no
 mezclar datos.

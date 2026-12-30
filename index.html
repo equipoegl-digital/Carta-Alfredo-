@@ -78,20 +78,21 @@ function pintar(){
   document.getElementById('total').textContent=n?(n+' producto(s) · '+euros(total)):'Sin productos';
   document.getElementById('enviar').disabled=!n||enviando||!valida;
   const mios=valida?pedidos().filter(p=>p.mesa===mesa&&p.estado!=='Cancelado'&&p.estado!=='Cobrado'&&(!p.sesion||String(p.sesion)===codigoValidado)):[];
-  const totalPagar=mios.reduce((s,p)=>s+(p.total||0),0);
-  document.getElementById('miPedido').innerHTML=mios.length?'<div class="estado"><b>Historial de tu mesa</b>'+mios.map(p=>'<hr><b>Pedido: '+p.estado+'</b> '+(p.hora||'')+p.items.map(x=>'<div class="linea"><span>'+x.cantidad+' x '+x.nombre+'</span><span class="imp">'+euros(x.precio*x.cantidad)+'</span></div>').join('')+(p.especificaciones?'<div class="nota">Especificaciones: '+escaparHtml(p.especificaciones)+'</div>':'')+'<div class="suma"><span>Suma del pedido</span><span class="imp">'+euros(p.total)+'</span></div>').join('')+'<div class="suma final"><span>Total a pagar</span><span class="imp">'+euros(totalPagar)+'</span></div></div>':'';
+  const totalPagar=mios.reduce((s,p)=>s+totalPedido(p),0);
+  document.getElementById('miPedido').innerHTML=mios.length?'<div class="estado"><b>Historial de tu mesa</b>'+mios.map(p=>'<hr><b>Pedido: '+p.estado+'</b> '+(p.hora||'')+p.items.map(x=>'<div class="linea"><span>'+cantidadReal(x)+' x '+nombreReal(x)+'</span><span class="imp">'+euros(precioReal(x)*cantidadReal(x))+'</span></div>').join('')+(p.especificaciones?'<div class="nota">Especificaciones: '+escaparHtml(p.especificaciones)+'</div>':'')+'<div class="suma"><span>Suma del pedido</span><span class="imp">'+euros(totalPedido(p))+'</span></div>').join('')+'<div class="suma final"><span>Total a pagar</span><span class="imp">'+euros(totalPagar)+'</span></div></div>':'';
 }
-function cambiar(id,d){if(!sesionValida())return;carrito[id]=Math.max(0,(carrito[id]||0)+d);if(!carrito[id])delete carrito[id];pintar()}
+function cambiar(id,d){if(!sesionValida())return;carrito[id]=Math.min(20,Math.max(0,(carrito[id]||0)+d));if(!carrito[id])delete carrito[id];pintar()}
 async function pedir(){
   if(enviando)return;
   // Segunda comprobación justo antes de enviar, por si se cobró la mesa.
   if(!(await validarCodigoMesa(mesa,codigoValidado))){cerrarSesion();pintar();alert('Sesión cerrada. Pide el código nuevo al camarero.');return}
   const ag=agotados();
-  const items=Object.entries(carrito).filter(([id])=>!ag.includes(+id)).map(([id,c])=>{const p=PRODUCTOS.find(x=>x.id==id);return{id:p.id,nombre:p.nombre,precio:p.precio,cantidad:c}});
+  // El cliente solo manda id y cantidad; nombre, precio y total los pone el sistema.
+  const items=Object.entries(carrito).filter(([id])=>!ag.includes(+id)).map(([id,c])=>({id:Number(id),cantidad:c}));
   if(!items.length){alert('Elige algo primero');pintar();return}
   enviando=true;pintar();
   const especificaciones=document.getElementById('especificaciones').value.trim().slice(0,500);
-  try{await crearPedido({mesa:mesa,sesion:codigoValidado,items:items,especificaciones:especificaciones,total:Math.round(items.reduce((s,x)=>s+x.precio*x.cantidad,0)*100)/100,estado:'Recibido',hora:new Date().toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'})})}catch(e){enviando=false;pintar();alert('No se pudo enviar. Inténtalo otra vez.');return}
+  try{await crearPedido({mesa:mesa,sesion:codigoValidado,items:items,especificaciones:especificaciones,estado:'Recibido',hora:new Date().toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'})})}catch(e){enviando=false;pintar();alert(e&&e.message&&/^(Espera|Esta mesa|Pedido demasiado|Elige)/.test(e.message)?e.message:'No se pudo enviar. Inténtalo otra vez.');return}
   carrito={};document.getElementById('especificaciones').value='';enviando=false;pintar();
   alert('Pedido enviado a cocina. Gracias.');
   window.scrollTo({top:document.querySelector('nav').offsetTop,behavior:'smooth'});

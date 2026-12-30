@@ -20,8 +20,8 @@ button.verde{background:#1a7f37;color:#fff}#recibo{display:none}.codigo{backgrou
 <script src="datos.js"></script>
 <script>
 function cuentaMesa(m){var ps=pedidos().filter(function(x){return x.mesa===m&&x.estado!=="Cancelado"&&x.estado!=="Cobrado"&&pedidoDeSesionActual(x)});
- var items={};ps.forEach(function(p){p.items.forEach(function(x){if(!items[x.nombre])items[x.nombre]={nombre:x.nombre,precio:x.precio,cantidad:0};items[x.nombre].cantidad+=x.cantidad})});
- return{ps:ps,lista:Object.values(items),total:ps.reduce(function(s,x){return s+(x.total||0)},0)}}
+ var items={};ps.forEach(function(p){p.items.forEach(function(x){var nombre=nombreReal(x);if(!items[nombre])items[nombre]={nombre:nombre,precio:precioReal(x),cantidad:0};items[nombre].cantidad+=cantidadReal(x)})});
+ return{ps:ps,lista:Object.values(items),total:ps.reduce(function(s,x){return s+totalPedido(x)},0)}}
 function pintar(){document.getElementById("cuentas").innerHTML=[1,2,3,4,5,6,7,8,9,10].map(function(m){var c=cuentaMesa(m);
  return "<div class=cuenta><div class=mesa>MESA "+m+"</div><div class=codigo>Código para el cliente: <b>"+(codigoMesa(m)||"····")+"</b></div>"+(c.ps.length?
  c.lista.map(function(x){return "<div class=linea><span><b>"+x.cantidad+" x</b> "+x.nombre+"</span><span class=imp>"+euros(x.precio*x.cantidad)+"</span></div>"}).join("")+

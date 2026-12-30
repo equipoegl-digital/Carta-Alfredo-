@@ -37,13 +37,13 @@ function pintarFiltros(){
 }
 function pintar(){
   pintarFiltros();
-  document.getElementById('cuentas').innerHTML=MIS_MESAS.map(m=>{const ps=pedidos().filter(x=>x.mesa===m&&x.estado!=='Cancelado'&&x.estado!=='Cobrado'&&pedidoDeSesionActual(x));const t=ps.reduce((s,x)=>s+(x.total||0),0);const lineas=ps.flatMap(p=>p.items.map(x=>'<div class="linea"><span><b>'+x.cantidad+' x</b> '+x.nombre+'</span><span class="imp">'+euros(x.precio*x.cantidad)+'</span></div>')).join('');return '<div class="cuenta"><div class="mesa">MESA '+m+'</div><div class="codigo">Código para el cliente: <b>'+(codigoMesa(m)||'····')+'</b></div>'+(ps.length?lineas+'<div class="suma"><span>Total a pagar</span><span class="imp">'+euros(t)+'</span></div><button class="verde" onclick="cobrar('+m+','+t.toFixed(2)+')">Cobrado</button>':'<span>Sin cuenta. Dale el código a quien se siente.</span>')+'</div>'}).join('');
+  document.getElementById('cuentas').innerHTML=MIS_MESAS.map(m=>{const ps=pedidos().filter(x=>x.mesa===m&&x.estado!=='Cancelado'&&x.estado!=='Cobrado'&&pedidoDeSesionActual(x));const t=ps.reduce((s,x)=>s+totalPedido(x),0);const lineas=ps.flatMap(p=>p.items.map(x=>'<div class="linea"><span><b>'+cantidadReal(x)+' x</b> '+nombreReal(x)+'</span><span class="imp">'+euros(precioReal(x)*cantidadReal(x))+'</span></div>')).join('');return '<div class="cuenta"><div class="mesa">MESA '+m+'</div><div class="codigo">Código para el cliente: <b>'+(codigoMesa(m)||'····')+'</b></div>'+(ps.length?lineas+'<div class="suma"><span>Total a pagar</span><span class="imp">'+euros(t)+'</span></div><button class="verde" onclick="cobrar('+m+','+t.toFixed(2)+')">Cobrado</button>':'<span>Sin cuenta. Dale el código a quien se siente.</span>')+'</div>'}).join('');
   const lista=pedidos().filter(p=>MIS_MESAS.includes(p.mesa)&&pedidoDeSesionActual(p)&&p.estado!=='Entregado'&&p.estado!=='Cobrado'&&p.estado!=='Cancelado'&&(!filtro||p.mesa===filtro));
   document.getElementById('pedidos').innerHTML=lista.length?lista.map(p=>
     '<div class="pedido '+(p.estado==='Listo'?'listo':p.estado==='En cocina'?'cocina':'')+'">'+
     '<div class="mesa">MESA '+p.mesa+'</div>'+
-    p.items.map(x=>'<div class="linea"><span><b>'+x.cantidad+' x</b> '+x.nombre+'</span><span class="imp">'+euros(x.precio*x.cantidad)+'</span></div>').join('')+
-    (p.especificaciones?'<div class="especificaciones">ESPECIFICACIONES:<br>'+escaparHtml(p.especificaciones)+'</div>':'')+'<div class="suma"><span>Suma</span><span class="imp">'+euros(p.total)+'</span></div>'+
+    p.items.map(x=>'<div class="linea"><span><b>'+cantidadReal(x)+' x</b> '+nombreReal(x)+'</span><span class="imp">'+euros(precioReal(x)*cantidadReal(x))+'</span></div>').join('')+
+    (p.especificaciones?'<div class="especificaciones">ESPECIFICACIONES:<br>'+escaparHtml(p.especificaciones)+'</div>':'')+'<div class="suma"><span>Suma</span><span class="imp">'+euros(totalPedido(p))+'</span></div>'+
     '<div class="estado">'+p.estado+' · '+(p.hora||'')+'</div>'+
     (p.estado==='Recibido'?'<button onclick="estado(\''+p.id+'\',\'En cocina\')">En cocina</button>':'')+
     (p.estado==='En cocina'?'<button class="verde" onclick="estado(\''+p.id+'\',\'Listo\')">Listo</button>':'')+

@@ -3,37 +3,45 @@
 Carta con pedidos por mesa, sincronizada entre móviles con Firebase Firestore.
 Sin publicidad de Muse: es código propio, alojado en GitHub Pages.
 
-## Enlaces
-- Mesas 1 a 10: https://equipoegl-digital.github.io/Carta-Alfredo-/?mesa=1
-  (cambia el número final por la mesa, del 1 al 10)
+## Enlaces de mesa (con llave, para grabar en cada chip NFC o QR)
+- Mesa 1: https://equipoegl-digital.github.io/Carta-Alfredo-/?mesa=1&llave=aca6cc805e0c
+- Mesa 2: https://equipoegl-digital.github.io/Carta-Alfredo-/?mesa=2&llave=2d8159bd3521
+- Mesa 3: https://equipoegl-digital.github.io/Carta-Alfredo-/?mesa=3&llave=00b5d5e43e7a
+- Mesa 4: https://equipoegl-digital.github.io/Carta-Alfredo-/?mesa=4&llave=099c6422f1c6
+- Mesa 5: https://equipoegl-digital.github.io/Carta-Alfredo-/?mesa=5&llave=77c4d3ace181
+- Mesa 6: https://equipoegl-digital.github.io/Carta-Alfredo-/?mesa=6&llave=c44050a4706b
+- Mesa 7: https://equipoegl-digital.github.io/Carta-Alfredo-/?mesa=7&llave=31c1b9b82ff9
+- Mesa 8: https://equipoegl-digital.github.io/Carta-Alfredo-/?mesa=8&llave=7c68be8e2966
+- Mesa 9: https://equipoegl-digital.github.io/Carta-Alfredo-/?mesa=9&llave=bf015938a4e4
+- Mesa 10: https://equipoegl-digital.github.io/Carta-Alfredo-/?mesa=10&llave=0a5bfd74c8c9
 - Camarero 1 (mesas 1 a 5): https://equipoegl-digital.github.io/Carta-Alfredo-/personal.html?camarero=1
 - Camarero 2 (mesas 6 a 10): https://equipoegl-digital.github.io/Carta-Alfredo-/personal.html?camarero=2
 - Caja: https://equipoegl-digital.github.io/Carta-Alfredo-/caja.html
 
-Graba cada enlace de mesa en su chip NFC o QR. El enlace no cambia nunca.
+Graba cada enlace de mesa en su chip NFC o QR. El enlace no cambia nunca:
+la llave va dentro del enlace.
 
-## Seguridad por mesa (código de sesión)
-Cada mesa tiene un código de 4 cifras:
-1. El camarero y la caja ven el código de cada mesa en su pantalla.
-2. Al sentarse, el cliente abre la carta de su mesa y escribe el código
-   que le dice el camarero. Sin código puede ver la carta, pero no pedir.
-3. Al pulsar **Cobrado**, se limpia la cuenta, la sesión se cierra y se
-   genera un código nuevo. El código anterior deja de valer al instante:
-   quien se llevó el móvil con la carta abierta ya no puede pedir para
-   los siguientes clientes de esa mesa.
-4. A los siguientes clientes se les dice el código nuevo.
+## Seguridad por mesa (llave en el chip)
+1. El cliente apoya el móvil en el chip de su mesa y la carta reconoce la
+   llave de esa mesa: puede pedir sin escribir nada, durante 10 minutos.
+   Apoyando otra vez se renueva. Sin llave se ve la carta, pero no se pide.
+2. Al pulsar **Cobrado**, se limpia la cuenta y la sesión muere: quien se
+   llevó el móvil con la carta abierta ya no puede pedir para los
+   siguientes clientes de esa mesa.
+3. Los siguientes clientes apoyan su móvil en el chip y piden. Nadie tiene
+   que hacer nada extra: ni cliente ni camarero.
 
 ## Cómo probarlo
-1. Abre Camarero 1 y mira el código de la Mesa 1.
-2. Abre Mesa 1, escribe ese código y haz un pedido.
-3. En Camarero 1 o en Caja pulsa **Cobrado** en la Mesa 1.
-4. La página de Mesa 1 se bloquea sola: «Sesión cerrada».
-5. Escribe el código nuevo que muestra el camarero/caja y ya puedes pedir.
+1. Abre el enlace de Mesa 1 (con llave) y haz un pedido.
+2. En Camarero 1 (contraseña simple de demo) o en Caja pulsa **Cobrado**.
+3. La página de Mesa 1 se bloquea sola: «Sesión cerrada».
+4. Vuelve a abrir el enlace de Mesa 1, como apoyando otra vez en el chip,
+   y ya puedes pedir.
 
 ## Más seguridad incluida
-- Contraseña de personal larga, guardada solo como huella SHA-256 en el
-  código (no se lee en claro), con bloqueo de 5 minutos tras 5 fallos y
-  sesión de 8 horas por pestaña.
+- Contraseña de personal simple de demo, guardada solo como huella SHA-256
+  en el código, con bloqueo de 5 minutos tras 5 fallos y sesión de 8 horas
+  por pestaña. Con locales reales se pondrá una seria.
 - Límite anti-inundación por mesa y sesión: mínimo 30 segundos entre
   pedidos y máximo 5 pedidos en 10 minutos.
 - Precios fijados por el sistema: el móvil solo manda producto y cantidad;

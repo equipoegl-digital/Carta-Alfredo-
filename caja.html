@@ -17,22 +17,22 @@ button.verde{background:#1a7f37;color:#fff}#recibo{display:none}.codigo{backgrou
 <header><h1>CAJA / FACTURAS</h1><div>Parrillas Alfredo · Mesas 1 a 10</div></header>
 <main><div id="cuentas"></div></main><div id="recibo"></div>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script src="datos.js?v=seguridad-20261230b"></script>
+<script src="datos.js?v=llave-chip-20261230"></script>
 <script>
 function cuentaMesa(m){var ps=pedidos().filter(function(x){return x.mesa===m&&x.estado!=="Cancelado"&&x.estado!=="Cobrado"&&pedidoDeSesionActual(x)});
  var items={};ps.forEach(function(p){p.items.forEach(function(x){var nombre=nombreReal(x);if(!items[nombre])items[nombre]={nombre:nombre,precio:precioReal(x),cantidad:0};items[nombre].cantidad+=cantidadReal(x)})});
  return{ps:ps,lista:Object.values(items),total:ps.reduce(function(s,x){return s+totalPedido(x)},0)}}
 function pintar(){document.getElementById("cuentas").innerHTML=[1,2,3,4,5,6,7,8,9,10].map(function(m){var c=cuentaMesa(m);
- return "<div class=cuenta><div class=mesa>MESA "+m+"</div><div class=codigo>Código para el cliente: <b>"+(codigoMesa(m)||"····")+"</b></div>"+(c.ps.length?
+ return "<div class=cuenta><div class=mesa>MESA "+m+"</div><div class=codigo>Llave en el chip de la mesa: el cliente solo apoya el móvil.</div>"+(c.ps.length?
  c.lista.map(function(x){return "<div class=linea><span><b>"+x.cantidad+" x</b> "+x.nombre+"</span><span class=imp>"+euros(x.precio*x.cantidad)+"</span></div>"}).join("")+
  "<div class=suma><span>Total a pagar</span><span>"+euros(c.total)+"</span></div>"+
  "<button onclick=recibo("+m+")>Imprimir recibo</button><button class=verde onclick=cobrar("+m+","+c.total.toFixed(2)+")>Cobrado</button>"
- :"<span>Sin cuenta. Dale el código a quien se siente.</span>")+"</div>"}).join("")}
+ :"<span>Sin cuenta.</span>")+"</div>"}).join("")}
 function recibo(m){var c=cuentaMesa(m);
  document.getElementById("recibo").innerHTML="<h1>Parrillas Alfredo</h1><p style=text-align:center>Mesa "+m+"<br>"+new Date().toLocaleString("es-ES")+"</p><hr>"+
  c.lista.map(function(x){return "<div class=linea><span>"+x.cantidad+" x "+x.nombre+"</span><span>"+euros(x.precio*x.cantidad)+"</span></div>"}).join("")+
  "<div class=suma><span>TOTAL</span><span>"+euros(c.total)+"</span></div><p style=text-align:center>IVA incluido · Gracias por su visita</p>";
  window.print()}
-async function cobrar(m,t){if(!confirm("¿Mesa "+m+" ha pagado "+euros(t)+"? Se limpiará su historial, se cerrará su sesión y se creará un código nuevo."))return;try{var nuevo=await cobrarMesa(m);pintar();alert("Mesa "+m+" cobrada. Código nuevo para los siguientes clientes: "+nuevo)}catch(e){alert("No se pudo cobrar");pintar()}}
+async function cobrar(m,t){if(!confirm("¿Mesa "+m+" ha pagado "+euros(t)+"? Se limpiará su historial y se cerrará su sesión."))return;try{var nuevo=await cobrarMesa(m);pintar();alert('Mesa '+m+' cobrada. Sesión cerrada.')}catch(e){alert("No se pudo cobrar");pintar()}}
 window.addEventListener("storage",function(){_sesionesCache=null;pintar()});protegerConPin(function(){iniciarDatos(pintar);asegurarSesiones([1,2,3,4,5,6,7,8,9,10]).then(pintar)});
 </script></body></html>

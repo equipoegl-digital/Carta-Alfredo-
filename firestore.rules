@@ -4,14 +4,14 @@ service cloud.firestore {
     // DEMO sin login: estas reglas limitan la forma de los datos, pero no
     // sustituyen a la autenticación. Antes de venderla a un local real hay
     // que añadir Firebase Auth para el personal y reglas estrictas, porque
-    // el código de mesa vive en datos legibles y la contraseña de
+    // la época de mesa vive en datos legibles y la contraseña de
     // personal solo como huella en código público.
     match /locales/{localId}/pedidos/{pedidoId} {
       allow read: if true;
       allow create: if request.resource.data.mesa is int
         && request.resource.data.mesa >= 1 && request.resource.data.mesa <= 10
         && request.resource.data.sesion is string
-        && request.resource.data.sesion.matches('[0-9]{4}')
+        && request.resource.data.sesion.matches('[0-9]+')
         && request.resource.data.estado == 'Recibido'
         && request.resource.data.items is list
         && request.resource.data.items.size() >= 1
@@ -21,12 +21,12 @@ service cloud.firestore {
         && request.resource.data.estado in ['Recibido', 'En cocina', 'Listo', 'Servido', 'Entregado', 'Cancelado', 'Cobrado'];
       allow delete: if false;
     }
-    // Código/sesión de cada mesa. Al cobrar se escribe un código nuevo y
-    // el anterior deja de valer para pedir.
+    // Época de sesión de cada mesa. Al cobrar sube la época y toda
+    // sesión abierta antes deja de valer para pedir.
     match /locales/{localId}/mesas/{mesaId} {
       allow read: if true;
-      allow create, update: if request.resource.data.codigo is string
-        && request.resource.data.codigo.matches('[0-9]{4}');
+      allow create, update: if request.resource.data.epoca is int
+        && request.resource.data.epoca >= 1;
       allow delete: if false;
     }
     match /locales/{localId}/agotados/{docId} {

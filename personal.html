@@ -18,7 +18,7 @@ button.verde{background:#1a7f37;color:#fff}button.rojo{background:#c0392b;color:
 </style></head><body>
 <header><h1 id="titulo">PERSONAL / COCINA</h1><div id="sub">Parrillas Alfredo</div></header>
 <main>
-<h2>Cuentas por mesa</h2><div id="cuentas"></div><h2>Pedidos</h2>
+<div id="aprobaciones"></div><h2>Cuentas por mesa</h2><div id="cuentas"></div><h2>Pedidos</h2>
 <div class="filtros" id="filtros"></div>
 <div id="pedidos"></div>
 <h2>Productos agotados</h2>
@@ -26,7 +26,7 @@ button.verde{background:#1a7f37;color:#fff}button.rojo{background:#c0392b;color:
 <div id="productos"></div>
 </main>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script src="datos.js?v=llave-chip-20261230"></script>
+<script src="datos.js?v=aprobacion-20261230"></script>
 <script>
 const camarero=parseInt(new URLSearchParams(location.search).get('camarero'),10);
 const MIS_MESAS=camarero===1?[1,2,3,4,5]:camarero===2?[6,7,8,9,10]:[1,2,3,4,5,6,7,8,9,10];
@@ -37,6 +37,8 @@ function pintarFiltros(){
 }
 function pintar(){
   pintarFiltros();
+  const quieren=MIS_MESAS.filter(m=>mesaQuierePedir(m));
+  document.getElementById('aprobaciones').innerHTML=quieren.map(m=>'<div class="pedido cocina"><div class="mesa">MESA '+m+' quiere pedir</div><button class="verde" onclick="aprobar('+m+')">Aceptar mesa '+m+'</button></div>').join('');
   document.getElementById('cuentas').innerHTML=MIS_MESAS.map(m=>{const ps=pedidos().filter(x=>x.mesa===m&&x.estado!=='Cancelado'&&x.estado!=='Cobrado'&&pedidoDeSesionActual(x));const t=ps.reduce((s,x)=>s+totalPedido(x),0);const lineas=ps.flatMap(p=>p.items.map(x=>'<div class="linea"><span><b>'+cantidadReal(x)+' x</b> '+nombreReal(x)+'</span><span class="imp">'+euros(precioReal(x)*cantidadReal(x))+'</span></div>')).join('');return '<div class="cuenta"><div class="mesa">MESA '+m+'</div><div class="codigo">Llave en el chip de la mesa: el cliente solo apoya el móvil.</div>'+(ps.length?lineas+'<div class="suma"><span>Total a pagar</span><span class="imp">'+euros(t)+'</span></div><button class="verde" onclick="cobrar('+m+','+t.toFixed(2)+')">Cobrado</button>':'<span>Sin cuenta.</span>')+'</div>'}).join('');
   const lista=pedidos().filter(p=>MIS_MESAS.includes(p.mesa)&&pedidoDeSesionActual(p)&&p.estado!=='Entregado'&&p.estado!=='Cobrado'&&p.estado!=='Cancelado'&&(!filtro||p.mesa===filtro));
   document.getElementById('pedidos').innerHTML=lista.length?lista.map(p=>
@@ -62,6 +64,7 @@ function pintarProductos(){
     '<button class="'+(ag.includes(p.id)?'verde':'rojo')+'" onclick="toggle('+p.id+')">'+(ag.includes(p.id)?'Volver a poner':'Marcar acabado')+'</button></div>'
   ).join(''):'<p><b>Sin resultados.</b></p>';
 }
+async function aprobar(m){try{await aprobarMesa(m)}catch(err){alert('No se pudo aceptar')}pintar()}
 async function estado(id,e){try{await actualizarEstado(id,e)}catch(err){alert('No se pudo guardar')}pintar()}
 function cancelar(id){if(!confirm('¿Cancelar este pedido?'))return;estado(id,'Cancelado')}
 async function cobrar(m,t){if(!confirm('¿Mesa '+m+' ha pagado '+euros(t)+'? Se limpiará su historial y se cerrará su sesión.'))return;try{const nuevo=await cobrarMesa(m);pintar();alert('Mesa '+m+' cobrada. Sesión cerrada.')}catch(err){alert('No se pudo cobrar');pintar()}}

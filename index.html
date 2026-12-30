@@ -29,7 +29,7 @@ button{background:#e8a33d;color:#201106;border:0;border-radius:12px;padding:12px
 <section class="rating"><div class="stars">★★★★★</div><h2 style="border:0">¿Te ha gustado?</h2><p>Valóranos en Google, nos ayuda muchísimo.</p><button onclick="alert('En la carta de cada local, este botón abre directamente su ficha de Google.')">Valorar en Google</button></section>
 <div class="bar"><span id="total">Sin productos</span><button id="enviar" onclick="pedir()">Enviar pedido</button></div></main>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script src="datos.js?v=llave-chip-20261230"></script>
+<script src="datos.js?v=aprobacion-20261230"></script>
 <script>
 const mesaRaw=parseInt(new URLSearchParams(location.search).get('mesa'),10);
 const mesa=(mesaRaw>=1&&mesaRaw<=10)?mesaRaw:1;
@@ -52,6 +52,8 @@ async function entrarConLlave(){
     // Abrir desde el chip crea o renueva la sesión de 10 minutos.
     sesion={epoca:epoca,caduca:Date.now()+DURACION_SESION_MS};sesionCerrada=false;
     sessionStorage.setItem(CLAVE_SESION,JSON.stringify(sesion));
+    // Primer pedido de la mesa: avisar al camarero para que acepte.
+    await solicitarAprobacion(mesa,epoca);
   }
   pintar();
 }
@@ -59,9 +61,10 @@ function pintar(){
   // Si la mesa se cobró, la época cambia y esta página queda bloqueada.
   if(sesion&&epocaMesa(mesa)&&sesion.epoca!==epocaMesa(mesa))cerrarSesion();
   const valida=sesionValida();
+  const aprobada=valida&&mesaAprobada(mesa);
   const texto=document.getElementById('textoSesion');
-  texto.className=valida?'ok':(sesionCerrada?'cerrada':'');
-  texto.textContent=valida?'Ya puedes pedir.':(sesionCerrada?'Sesión cerrada: esta mesa ya se cobró. Apoya tu móvil en el chip de la mesa para pedir.':'Apoya tu móvil en el chip de la mesa para poder pedir. Puedes ver la carta, pero no pedir.');
+  texto.className=aprobada?'ok':(sesionCerrada?'cerrada':'');
+  texto.textContent=aprobada?'Ya puedes pedir.':(valida?'Esperando a que el camarero acepte tu mesa. Puedes ir eligiendo.':(sesionCerrada?'Sesión cerrada: esta mesa ya se cobró. Apoya tu móvil en el chip de la mesa para pedir.':'Apoya tu móvil en el chip de la mesa para poder pedir. Puedes ver la carta, pero no pedir.'));
   const ag=agotados();
   // Si cocina agota algo que estaba en el carrito, se quita solo.
   Object.keys(carrito).forEach(id=>{if(ag.includes(+id))delete carrito[id]});
@@ -75,7 +78,7 @@ function pintar(){
   const total=Object.entries(carrito).reduce((s,[id,c])=>s+PRODUCTOS.find(p=>p.id==id).precio*c,0);
   const n=Object.values(carrito).reduce((s,c)=>s+c,0);
   document.getElementById('total').textContent=n?(n+' producto(s) · '+euros(total)):'Sin productos';
-  document.getElementById('enviar').disabled=!n||enviando||!valida;
+  document.getElementById('enviar').disabled=!n||enviando||!aprobada;
   const mios=valida?pedidos().filter(p=>p.mesa===mesa&&p.estado!=='Cancelado'&&p.estado!=='Cobrado'&&String(p.sesion||'')===(sesion?sesion.epoca:'')):[];
   const totalPagar=mios.reduce((s,p)=>s+totalPedido(p),0);
   document.getElementById('miPedido').innerHTML=mios.length?'<div class="estado"><b>Historial de tu mesa</b>'+mios.map(p=>'<hr><b>Pedido: '+p.estado+'</b> '+(p.hora||'')+p.items.map(x=>'<div class="linea"><span>'+cantidadReal(x)+' x '+nombreReal(x)+'</span><span class="imp">'+euros(precioReal(x)*cantidadReal(x))+'</span></div>').join('')+(p.especificaciones?'<div class="nota">Especificaciones: '+escaparHtml(p.especificaciones)+'</div>':'')+'<div class="suma"><span>Suma del pedido</span><span class="imp">'+euros(totalPedido(p))+'</span></div>').join('')+'<div class="suma final"><span>Total a pagar</span><span class="imp">'+euros(totalPagar)+'</span></div></div>':'';
@@ -86,6 +89,7 @@ async function pedir(){
   // Segunda comprobación justo antes de enviar, por si se cobró la mesa.
   const epocaAhora=await validarLlaveMesa(mesa,llave);
   if(!sesionValida()||epocaAhora!==(sesion&&sesion.epoca)){cerrarSesion();pintar();alert('Sesión cerrada. Apoya tu móvil en el chip de la mesa para pedir.');return}
+  if(!mesaAprobada(mesa)){pintar();alert('Esperando a que el camarero acepte tu mesa.');return}
   const ag=agotados();
   // El cliente solo manda id y cantidad; nombre, precio y total los pone el sistema.
   const items=Object.entries(carrito).filter(([id])=>!ag.includes(+id)).map(([id,c])=>({id:Number(id),cantidad:c}));

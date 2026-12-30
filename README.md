@@ -23,20 +23,24 @@ la llave va dentro del enlace.
 
 ## Seguridad por mesa (llave en el chip)
 1. El cliente apoya el móvil en el chip de su mesa y la carta reconoce la
-   llave de esa mesa: puede pedir sin escribir nada, durante 10 minutos.
-   Apoyando otra vez se renueva. Sin llave se ve la carta, pero no se pide.
-2. Al pulsar **Cobrado**, se limpia la cuenta y la sesión muere: quien se
+   llave de esa mesa, sin escribir nada. La sesión dura 10 minutos y
+   apoyando otra vez se renueva. Sin llave se ve la carta, pero no se pide.
+2. Primer pedido de la mesa: al camarero le salta «Mesa X quiere pedir» y
+   acepta con un toque. Desde ahí todos los móviles de esa mesa pueden
+   pedir sin más aprobaciones.
+3. Al pulsar **Cobrado**, se limpia la cuenta y la sesión muere: quien se
    llevó el móvil con la carta abierta ya no puede pedir para los
-   siguientes clientes de esa mesa.
-3. Los siguientes clientes apoyan su móvil en el chip y piden. Nadie tiene
-   que hacer nada extra: ni cliente ni camarero.
+   siguientes clientes, y el siguiente grupo necesita aprobación nueva.
 
 ## Cómo probarlo
-1. Abre el enlace de Mesa 1 (con llave) y haz un pedido.
-2. En Camarero 1 (contraseña simple de demo) o en Caja pulsa **Cobrado**.
-3. La página de Mesa 1 se bloquea sola: «Sesión cerrada».
-4. Vuelve a abrir el enlace de Mesa 1, como apoyando otra vez en el chip,
-   y ya puedes pedir.
+1. Abre el enlace de Mesa 1 (con llave): sale «Esperando a que el camarero
+   acepte tu mesa».
+2. En Camarero 1 (contraseña simple de demo) acepta «Mesa 1 quiere pedir».
+3. Ya puedes pedir desde Mesa 1. Haz un pedido y luego pulsa **Cobrado**
+   en Camarero 1 o en Caja.
+4. La página de Mesa 1 se bloquea sola: «Sesión cerrada». Vuelve a abrir
+   el enlace, como apoyando otra vez en el chip, y necesitará aprobación
+   nueva.
 
 ## Más seguridad incluida
 - Contraseña de personal simple de demo, guardada solo como huella SHA-256

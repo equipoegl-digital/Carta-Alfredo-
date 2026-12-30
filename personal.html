@@ -14,7 +14,7 @@ button.verde{background:#1a7f37;color:#fff}button.rojo{background:#c0392b;color:
 .linea{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:5px 0}.linea .imp{white-space:nowrap;font-weight:900;text-align:right}
 .suma{display:flex;justify-content:space-between;align-items:baseline;gap:16px;border-top:3px solid #201106;margin-top:10px;padding-top:10px;font-weight:900;font-size:30px}.suma .imp{white-space:nowrap;text-align:right}
 .especificaciones{background:#fff3d6;border:4px solid #e8a33d;border-radius:14px;padding:14px;margin:14px 0;font-size:28px;font-weight:900;white-space:pre-wrap;overflow-wrap:anywhere}
-.cuenta{background:#fff;border:4px solid #201106;border-radius:18px;padding:18px;margin:14px 0}.cuenta .mesa{font-size:38px}
+.cuenta{background:#fff;border:4px solid #201106;border-radius:18px;padding:18px;margin:14px 0}.cuenta .mesa{font-size:38px}.codigo{background:#fff3d6;border:3px dashed #e8a33d;border-radius:14px;padding:10px 14px;margin:10px 0;font-weight:900}.codigo b{font-size:36px;letter-spacing:6px}
 </style></head><body>
 <header><h1 id="titulo">PERSONAL / COCINA</h1><div id="sub">Parrillas Alfredo</div></header>
 <main>
@@ -37,8 +37,8 @@ function pintarFiltros(){
 }
 function pintar(){
   pintarFiltros();
-  document.getElementById('cuentas').innerHTML=MIS_MESAS.map(m=>{const ps=pedidos().filter(x=>x.mesa===m&&x.estado!=='Cancelado'&&x.estado!=='Cobrado');const t=ps.reduce((s,x)=>s+(x.total||0),0);const lineas=ps.flatMap(p=>p.items.map(x=>'<div class="linea"><span><b>'+x.cantidad+' x</b> '+x.nombre+'</span><span class="imp">'+euros(x.precio*x.cantidad)+'</span></div>')).join('');return '<div class="cuenta"><div class="mesa">MESA '+m+'</div>'+(ps.length?lineas+'<div class="suma"><span>Total a pagar</span><span class="imp">'+euros(t)+'</span></div><button class="verde" onclick="cobrar('+m+','+t.toFixed(2)+')">Cobrado</button>':'<span>Sin cuenta</span>')+'</div>'}).join('');
-  const lista=pedidos().filter(p=>MIS_MESAS.includes(p.mesa)&&p.estado!=='Entregado'&&p.estado!=='Cobrado'&&p.estado!=='Cancelado'&&(!filtro||p.mesa===filtro));
+  document.getElementById('cuentas').innerHTML=MIS_MESAS.map(m=>{const ps=pedidos().filter(x=>x.mesa===m&&x.estado!=='Cancelado'&&x.estado!=='Cobrado'&&pedidoDeSesionActual(x));const t=ps.reduce((s,x)=>s+(x.total||0),0);const lineas=ps.flatMap(p=>p.items.map(x=>'<div class="linea"><span><b>'+x.cantidad+' x</b> '+x.nombre+'</span><span class="imp">'+euros(x.precio*x.cantidad)+'</span></div>')).join('');return '<div class="cuenta"><div class="mesa">MESA '+m+'</div><div class="codigo">Código para el cliente: <b>'+(codigoMesa(m)||'····')+'</b></div>'+(ps.length?lineas+'<div class="suma"><span>Total a pagar</span><span class="imp">'+euros(t)+'</span></div><button class="verde" onclick="cobrar('+m+','+t.toFixed(2)+')">Cobrado</button>':'<span>Sin cuenta. Dale el código a quien se siente.</span>')+'</div>'}).join('');
+  const lista=pedidos().filter(p=>MIS_MESAS.includes(p.mesa)&&pedidoDeSesionActual(p)&&p.estado!=='Entregado'&&p.estado!=='Cobrado'&&p.estado!=='Cancelado'&&(!filtro||p.mesa===filtro));
   document.getElementById('pedidos').innerHTML=lista.length?lista.map(p=>
     '<div class="pedido '+(p.estado==='Listo'?'listo':p.estado==='En cocina'?'cocina':'')+'">'+
     '<div class="mesa">MESA '+p.mesa+'</div>'+
@@ -64,7 +64,7 @@ function pintarProductos(){
 }
 async function estado(id,e){try{await actualizarEstado(id,e)}catch(err){alert('No se pudo guardar')}pintar()}
 function cancelar(id){if(!confirm('¿Cancelar este pedido?'))return;estado(id,'Cancelado')}
-async function cobrar(m,t){if(!confirm('¿Mesa '+m+' ha pagado '+euros(t)+'? Se limpiará su historial.'))return;try{await cobrarMesa(m)}catch(err){alert('No se pudo cobrar')}pintar()}
+async function cobrar(m,t){if(!confirm('¿Mesa '+m+' ha pagado '+euros(t)+'? Se limpiará su historial, se cerrará su sesión y se creará un código nuevo.'))return;try{const nuevo=await cobrarMesa(m);pintar();alert('Mesa '+m+' cobrada. Código nuevo para los siguientes clientes: '+nuevo)}catch(err){alert('No se pudo cobrar');pintar()}}
 async function toggle(id){let a=agotados();a=a.includes(id)?a.filter(x=>x!==id):a.concat(id);try{await guardarAgotados(a)}catch(err){alert('No se pudo guardar')}pintar()}
-window.addEventListener('storage',pintar);protegerConPin(function(){iniciarDatos(pintar)});
+window.addEventListener('storage',()=>{_sesionesCache=null;pintar()});protegerConPin(function(){iniciarDatos(pintar);asegurarSesiones(MIS_MESAS).then(pintar)});
 </script></body></html>

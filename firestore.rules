@@ -1,20 +1,32 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Demo sin login: cualquiera con el enlace puede pedir y el personal puede
-    // cambiar estados/agotados. Para producción, añadir Firebase Auth + PIN/rol.
+    // DEMO sin login: estas reglas limitan la forma de los datos, pero no
+    // sustituyen a la autenticación. Antes de venderla a un local real hay
+    // que añadir Firebase Auth para el personal y reglas estrictas, porque
+    // el código de mesa y el PIN viven en código público.
     match /locales/{localId}/pedidos/{pedidoId} {
       allow read: if true;
       allow create: if request.resource.data.mesa is int
-        && request.resource.data.mesa >= 1 && request.resource.data.mesa <= 5
+        && request.resource.data.mesa >= 1 && request.resource.data.mesa <= 10
+        && request.resource.data.sesion is string
+        && request.resource.data.sesion.matches('[0-9]{4}')
         && request.resource.data.estado == 'Recibido'
         && request.resource.data.items is list
         && request.resource.data.total is number;
       allow update: if request.resource.data.diff(resource.data).affectedKeys().hasOnly(['estado'])
-        && request.resource.data.estado in ['Recibido','En cocina','Listo','Servido','Cancelado'];
+        && request.resource.data.estado in ['Recibido', 'En cocina', 'Listo', 'Servido', 'Entregado', 'Cancelado', 'Cobrado'];
       allow delete: if false;
     }
-    match /locales/{localId}/config/agotados {
+    // Código/sesión de cada mesa. Al cobrar se escribe un código nuevo y
+    // el anterior deja de valer para pedir.
+    match /locales/{localId}/mesas/{mesaId} {
+      allow read: if true;
+      allow create, update: if request.resource.data.codigo is string
+        && request.resource.data.codigo.matches('[0-9]{4}');
+      allow delete: if false;
+    }
+    match /locales/{localId}/agotados/{docId} {
       allow read: if true;
       allow create, update: if request.resource.data.ids is list;
       allow delete: if false;

@@ -1,37 +1,38 @@
-# Carta Alfredo independiente (sin Muse)
+# Carta interactiva Parrillas Alfredo (demo)
 
-## Enlaces (Netlify de Enol)
-- Mesa 1: https://gleeful-travesseiro-fa118c.netlify.app/?mesa=1
-- Mesa 2: https://gleeful-travesseiro-fa118c.netlify.app/?mesa=2
-- Mesa 3: https://gleeful-travesseiro-fa118c.netlify.app/?mesa=3
-- Mesa 4: https://gleeful-travesseiro-fa118c.netlify.app/?mesa=4
-- Mesa 5: https://gleeful-travesseiro-fa118c.netlify.app/?mesa=5
-- Camareros/cocina: https://gleeful-travesseiro-fa118c.netlify.app/personal.html
+Carta con pedidos por mesa, sincronizada entre móviles con Firebase Firestore.
+Sin publicidad de Muse: es código propio, alojado en GitHub Pages.
 
-Graba cada enlace en su chip NFC con NFC Tools (Escribir → Añadir un registro → URL).
+## Enlaces
+- Mesas 1 a 10: https://equipoegl-digital.github.io/Carta-Alfredo-/?mesa=1
+  (cambia el número final por la mesa, del 1 al 10)
+- Camarero 1 (mesas 1 a 5): https://equipoegl-digital.github.io/Carta-Alfredo-/personal.html?camarero=1
+- Camarero 2 (mesas 6 a 10): https://equipoegl-digital.github.io/Carta-Alfredo-/personal.html?camarero=2
+- Caja: https://equipoegl-digital.github.io/Carta-Alfredo-/caja.html
 
-## Actualizar la carta en Netlify
-1. Entra en netlify.com con Google.
-2. Abre tu sitio `gleeful-travesseiro-fa118c`.
-3. Pestaña **Deploys** → arrastra la carpeta `carta-alfredo` descomprimida (con index.html, personal.html y datos.js dentro).
-4. Espera a que ponga **Published** y prueba los enlaces de arriba.
+Graba cada enlace de mesa en su chip NFC o QR. El enlace no cambia nunca.
 
-## Importante: datos entre móviles
-Esta versión usa localStorage: el pedido solo llega si cliente y camarero usan el mismo navegador.
-Para que el pedido del móvil del cliente llegue al móvil del camarero hay que conectar Firebase (Firestore) o Supabase, gratis para empezar. En `datos.js` está marcado: `CONECTAR FIREBASE/SUPABASE AQUÍ`.
-Cada restaurante debe usar un `localId` distinto (`&local=nombre`) para no mezclar datos.
+## Seguridad por mesa (código de sesión)
+Cada mesa tiene un código de 4 cifras:
+1. El camarero y la caja ven el código de cada mesa en su pantalla.
+2. Al sentarse, el cliente abre la carta de su mesa y escribe el código
+   que le dice el camarero. Sin código puede ver la carta, pero no pedir.
+3. Al pulsar **Cobrado**, se limpia la cuenta, la sesión se cierra y se
+   genera un código nuevo. El código anterior deja de valer al instante:
+   quien se llevó el móvil con la carta abierta ya no puede pedir para
+   los siguientes clientes de esa mesa.
+4. A los siguientes clientes se les dice el código nuevo.
 
-Sin publicidad de Muse: es código tuyo, alojado en tu cuenta.
+## Cómo probarlo
+1. Abre Camarero 1 y mira el código de la Mesa 1.
+2. Abre Mesa 1, escribe ese código y haz un pedido.
+3. En Camarero 1 o en Caja pulsa **Cobrado** en la Mesa 1.
+4. La página de Mesa 1 se bloquea sola: «Sesión cerrada».
+5. Escribe el código nuevo que muestra el camarero/caja y ya puedes pedir.
 
-## GitHub Pages
-- Mesa 1: https://enolcito.github.io/Carta-Alfredo-/?mesa=1
-- Mesa 2: https://enolcito.github.io/Carta-Alfredo-/?mesa=2
-- Mesa 3: https://enolcito.github.io/Carta-Alfredo-/?mesa=3
-- Mesa 4: https://enolcito.github.io/Carta-Alfredo-/?mesa=4
-- Mesa 5: https://enolcito.github.io/Carta-Alfredo-/?mesa=5
-- Camareros: https://enolcito.github.io/Carta-Alfredo-/personal.html
-
-## Firebase Firestore
-Código listo en datos.js (pedidos/agotados por locales/{localId}, tiempo real con onSnapshot).
-Falta pegar FIREBASE_CONFIG pública del proyecto carta-alfredo y publicar firestore.rules en Firebase Console → Firestore → Rules.
-Sin configuración sigue en localStorage (mismo navegador).
+## Importante antes de venderla a un local real
+Es una demo: Firestore está abierto sin login y el PIN de personal vive en
+el código público (`datos.js`). Antes de usarla con clientes reales hay que
+añadir autenticación del personal y reglas estrictas de Firestore.
+Cada restaurante debe usar un `localId` distinto (`&local=nombre`) para no
+mezclar datos.

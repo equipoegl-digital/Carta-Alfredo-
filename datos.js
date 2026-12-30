@@ -28,12 +28,67 @@ function protegerConPin(alEntrar){
 // Sin configuración usa localStorage (solo mismo navegador) para no romper la carta.
 const FIREBASE_CONFIG={apiKey:"AIzaSyAHon_qdp1DR98jdfwMCvAEAD8OL9ZLMn8",authDomain:"carta-alfredo.firebaseapp.com",projectId:"carta-alfredo",storageBucket:"carta-alfredo.firebasestorage.app",messagingSenderId:"1061638087376",appId:"1:1061638087376:web:9e895679be412a803f34d5"};
 const LOCAL_ID=(new URLSearchParams(location.search).get('local')||'alfredo').replace(/[^a-z0-9-]/gi,'').toLowerCase()||'alfredo';
-const CLAVE_PEDIDOS=LOCAL_ID+'-pedidos-v2', CLAVE_AGOTADOS=LOCAL_ID+'-agotados-v2';
+const CLAVE_PEDIDOS=LOCAL_ID+'-pedidos-v2', CLAVE_AGOTADOS=LOCAL_ID+'-agotados-v2', CLAVE_SESIONES=LOCAL_ID+'-sesiones-v1';
 function leer(clave,defecto){try{const v=JSON.parse(localStorage.getItem(clave));return Array.isArray(v)?v:defecto}catch(e){return defecto}}
+function leerObjeto(clave){try{const v=JSON.parse(localStorage.getItem(clave));return v&&typeof v==='object'&&!Array.isArray(v)?v:{}}catch(e){return {}}}
 function guardar(clave,valor){localStorage.setItem(clave,JSON.stringify(valor))}
-let _db=null,_pedidosCache=null,_agotadosCache=null;
+let _db=null,_pedidosCache=null,_agotadosCache=null,_sesionesCache=null;
 function pedidos(){return _pedidosCache||leer(CLAVE_PEDIDOS,[])}
 function agotados(){return _agotadosCache||leer(CLAVE_AGOTADOS,[])}
+// === SEGURIDAD POR MESA ===
+// Cada mesa tiene un código de 4 cifras. El camarero/caja lo ve y se lo dice
+// a quien se sienta. Al cobrar, cobrarMesa() genera otro código y el anterior
+// deja de valer: un móvil que se fue con la carta abierta ya no puede pedir.
+function sesiones(){return _sesionesCache||leerObjeto(CLAVE_SESIONES)}
+function codigoMesa(mesa){return String(sesiones()[mesa]||'')}
+function generarCodigoMesa(actual){
+  let codigo='';
+  do{
+    const n=(window.crypto&&crypto.getRandomValues)?crypto.getRandomValues(new Uint32Array(1))[0]%9000:Math.floor(Math.random()*9000);
+    codigo=String(1000+n);
+  }while(codigo===String(actual||''));
+  return codigo;
+}
+function pedidoDeSesionActual(p){
+  const actual=codigoMesa(p.mesa);
+  return !p.sesion||!actual||String(p.sesion)===actual;
+}
+async function asegurarSesiones(mesas){
+  if(_db){
+    try{
+      await Promise.all(mesas.map(async mesa=>{
+        const ref=_db.collection('locales').doc(LOCAL_ID).collection('mesas').doc(String(mesa));
+        const codigo=await _db.runTransaction(async tx=>{
+          const doc=await tx.get(ref);
+          const actual=doc.exists?String(doc.data().codigo||''):'';
+          if(/^\d{4}$/.test(actual))return actual;
+          const nuevo=generarCodigoMesa(actual);
+          tx.set(ref,{codigo:nuevo,actualizadoEn:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
+          return nuevo;
+        });
+        _sesionesCache={...sesiones(),[mesa]:codigo};
+      }));
+    }catch(e){console.error(e)}
+    return;
+  }
+  const obj={...sesiones()};let cambiado=false;
+  mesas.forEach(mesa=>{if(!/^\d{4}$/.test(String(obj[mesa]||''))){obj[mesa]=generarCodigoMesa(obj[mesa]);cambiado=true}});
+  _sesionesCache=obj;
+  if(cambiado)guardar(CLAVE_SESIONES,obj);
+}
+async function validarCodigoMesa(mesa,codigo){
+  codigo=String(codigo||'').trim();
+  if(!/^\d{4}$/.test(codigo))return false;
+  if(_db){
+    try{
+      const doc=await _db.collection('locales').doc(LOCAL_ID).collection('mesas').doc(String(mesa)).get();
+      const actual=doc.exists?String(doc.data().codigo||''):'';
+      if(actual)_sesionesCache={...sesiones(),[mesa]:actual};
+      return !!actual&&codigo===actual;
+    }catch(e){console.error(e)}
+  }
+  return codigo===codigoMesa(mesa);
+}
 function escaparHtml(v){return String(v||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function euros(n){return Number(n||0).toFixed(2).replace('.',',')+' €'}
 function iniciarDatos(alCambiar){
@@ -47,6 +102,10 @@ function iniciarDatos(alCambiar){
       },e=>{console.error(e);alCambiar()});
       localRef.collection('agotados').doc('lista').onSnapshot(doc=>{
         _agotadosCache=(doc.exists&&Array.isArray(doc.data().ids))?doc.data().ids:[];alCambiar();
+      },e=>{console.error(e);alCambiar()});
+      localRef.collection('mesas').onSnapshot(s=>{
+        const obj={};s.docs.forEach(doc=>{obj[doc.id]=String(doc.data().codigo||'')});
+        _sesionesCache=obj;alCambiar();
       },e=>{console.error(e);alCambiar()});
       return;
     }catch(e){console.error(e)}
@@ -68,6 +127,18 @@ async function guardarAgotados(ids){
 
 async function cobrarMesa(mesa){
   const pendientes=pedidos().filter(p=>p.mesa===mesa&&p.estado!=='Cancelado'&&p.estado!=='Cobrado');
-  if(_db){const batch=_db.batch();pendientes.forEach(p=>batch.update(_db.collection('locales').doc(LOCAL_ID).collection('pedidos').doc(p.id),{estado:'Cobrado'}));await batch.commit();return}
+  const nuevoCodigo=generarCodigoMesa(codigoMesa(mesa));
+  if(_db){
+    const localRef=_db.collection('locales').doc(LOCAL_ID);
+    const batch=_db.batch();
+    pendientes.forEach(p=>batch.update(localRef.collection('pedidos').doc(p.id),{estado:'Cobrado'}));
+    // En la misma operación: se cobra y el código viejo queda anulado.
+    batch.set(localRef.collection('mesas').doc(String(mesa)),{codigo:nuevoCodigo,actualizadoEn:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
+    await batch.commit();
+    _sesionesCache={...sesiones(),[mesa]:nuevoCodigo};
+    return nuevoCodigo;
+  }
   const l=pedidos();l.forEach(p=>{if(p.mesa===mesa&&p.estado!=='Cancelado')p.estado='Cobrado'});guardar(CLAVE_PEDIDOS,l);
+  const obj={...sesiones(),[mesa]:nuevoCodigo};_sesionesCache=obj;guardar(CLAVE_SESIONES,obj);
+  return nuevoCodigo;
 }

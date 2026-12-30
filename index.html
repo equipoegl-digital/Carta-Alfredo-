@@ -29,7 +29,7 @@ button{background:#e8a33d;color:#201106;border:0;border-radius:12px;padding:12px
 <section class="rating"><div class="stars">★★★★★</div><h2 style="border:0">¿Te ha gustado?</h2><p>Valóranos en Google, nos ayuda muchísimo.</p><button onclick="alert('En la carta de cada local, este botón abre directamente su ficha de Google.')">Valorar en Google</button></section>
 <div class="bar"><span id="total">Sin productos</span><button id="enviar" onclick="pedir()">Enviar pedido</button></div></main>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script src="datos.js"></script>
+<script src="datos.js?v=seguridad-20261230"></script>
 <script>
 const mesaRaw=parseInt(new URLSearchParams(location.search).get('mesa'),10);
 const mesa=(mesaRaw>=1&&mesaRaw<=10)?mesaRaw:1;

@@ -17,7 +17,7 @@ button.verde{background:#1a7f37;color:#fff}#recibo{display:none}.codigo{backgrou
 <header><h1>CAJA / FACTURAS</h1><div>Parrillas Alfredo · Mesas 1 a 10</div></header>
 <main><div id="cuentas"></div></main><div id="recibo"></div>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script src="datos.js"></script>
+<script src="datos.js?v=seguridad-20261230"></script>
 <script>
 function cuentaMesa(m){var ps=pedidos().filter(function(x){return x.mesa===m&&x.estado!=="Cancelado"&&x.estado!=="Cobrado"&&pedidoDeSesionActual(x)});
  var items={};ps.forEach(function(p){p.items.forEach(function(x){var nombre=nombreReal(x);if(!items[nombre])items[nombre]={nombre:nombre,precio:precioReal(x),cantidad:0};items[nombre].cantidad+=cantidadReal(x)})});

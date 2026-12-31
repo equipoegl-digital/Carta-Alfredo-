@@ -3,7 +3,7 @@ const PRODUCTOS=[{"id": 1, "cat": "Entrantes", "nombre": "Croquetas de jamón ib
 // La contraseña no va escrita en el código: solo su huella SHA-256.
 // Para cambiarla, calcula la huella de la nueva con el mismo texto inicial
 // 'carta-alfredo-personal-v2:' delante y sustituye el valor de abajo.
-const HUELLA_CONTRASENA_PERSONAL='5fcc1784efe1139e4102fec2813137dead2f348c982e21958b9ee4b2fb9df2f3';
+const HUELLA_CONTRASENA_PERSONAL='2c01bc620780bbcf3f9c27adf397e3421692ff997aeafecf38449cc9e0b8f236';
 async function huellaTexto(texto){
   const datos=new TextEncoder().encode(texto);
   const resumen=await crypto.subtle.digest('SHA-256',datos);

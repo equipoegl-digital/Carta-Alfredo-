@@ -31,9 +31,13 @@ service cloud.firestore {
         && (!('solicitudEpoca' in request.resource.data) || request.resource.data.solicitudEpoca is int);
       allow delete: if false;
     }
+    // agotados/lista: ids agotados. agotados/mesas: estado de sesiones
+    // por mesa (época/aprobación), porque las reglas publicadas el
+    // 2026-12-27 deniegan la colección mesas (403 comprobado 2026-12-31).
     match /locales/{localId}/agotados/{docId} {
       allow read: if true;
-      allow create, update: if request.resource.data.ids is list;
+      allow create, update: if request.resource.data.ids is list
+        && (!('sesiones' in request.resource.data) || request.resource.data.sesiones is map);
       allow delete: if false;
     }
   }

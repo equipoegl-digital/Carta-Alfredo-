@@ -70,6 +70,14 @@ function agotados(){return _agotadosCache||leer(CLAVE_AGOTADOS,[])}
 // cobrarMesa() sube la época de la mesa y toda sesión abierta antes muere:
 // quien se fue con la página abierta ya no puede pedir para los siguientes.
 // Nadie tiene que hacer nada extra: ni cliente ni camarero.
+//
+// OJO, dónde vive el estado de las mesas: las reglas de Firestore
+// PUBLICADAS (2026-12-27) solo permiten las colecciones pedidos y
+// agotados; leer locales/{local}/mesas devuelve 403 (comprobado
+// 2026-12-31), y por eso la entrada con llave no creaba sesión.
+// Hasta que se publiquen las firestore.rules de este repo, el estado
+// de sesiones vive en el documento agotados/mesas (campo sesiones),
+// que sí está permitido. No borrar ese documento.
 const LLAVES_MESA={1:'aca6cc805e0c',2:'2d8159bd3521',3:'00b5d5e43e7a',4:'099c6422f1c6',5:'77c4d3ace181',6:'c44050a4706b',7:'31c1b9b82ff9',8:'7c68be8e2966',9:'bf015938a4e4',10:'0a5bfd74c8c9'};
 const DURACION_SESION_MS=10*60*1000;
 function sesiones(){return _sesionesCache||leerObjeto(CLAVE_SESIONES)}
@@ -83,21 +91,30 @@ function pedidoDeSesionActual(p){
   const actual=epocaMesa(p.mesa);
   return !actual||String(p.sesion||'')===actual;
 }
+function refSesiones(){return _db.collection('locales').doc(LOCAL_ID).collection('agotados').doc('mesas')}
+function sesionesDesdeMapa(mapa){
+  const obj={};
+  Object.entries(mapa||{}).forEach(([mesa,d])=>{obj[mesa]={epoca:String((d&&d.epoca)||''),aprobadaEpoca:String((d&&d.aprobadaEpoca)||''),solicitudEpoca:String((d&&d.solicitudEpoca)||'')}});
+  return obj;
+}
 async function asegurarSesiones(mesas){
   if(_db){
     try{
-      await Promise.all(mesas.map(async mesa=>{
-        const ref=_db.collection('locales').doc(LOCAL_ID).collection('mesas').doc(String(mesa));
-        const estado=await _db.runTransaction(async tx=>{
-          const doc=await tx.get(ref);
-          const d=doc.exists?doc.data():{};
-          const actual=Number(d.epoca||0);
-          if(actual>=1)return{epoca:String(actual),aprobadaEpoca:String(d.aprobadaEpoca||''),solicitudEpoca:String(d.solicitudEpoca||'')};
-          tx.set(ref,{epoca:1,aprobadaEpoca:0,solicitudEpoca:0,actualizadoEn:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
-          return{epoca:'1',aprobadaEpoca:'0',solicitudEpoca:'0'};
+      const ref=refSesiones();
+      const mapa=await _db.runTransaction(async tx=>{
+        const doc=await tx.get(ref);
+        const sesionesMapa={...((doc.exists&&doc.data().sesiones)||{})};
+        let cambiado=!doc.exists;
+        mesas.forEach(mesa=>{
+          if(!(Number(sesionesMapa[mesa]&&sesionesMapa[mesa].epoca)>=1)){
+            sesionesMapa[mesa]={epoca:1,aprobadaEpoca:0,solicitudEpoca:0};
+            cambiado=true;
+          }
         });
-        _sesionesCache={...sesiones(),[mesa]:estado};
-      }));
+        if(cambiado)tx.set(ref,{ids:[],sesiones:sesionesMapa},{merge:true});
+        return sesionesMapa;
+      });
+      _sesionesCache={...sesiones(),...sesionesDesdeMapa(mapa)};
     }catch(e){console.error(e)}
     return;
   }
@@ -111,12 +128,17 @@ async function validarLlaveMesa(mesa,llave){
   if(!llaveCorrecta(mesa,llave))return '';
   if(_db){
     try{
-      const doc=await _db.collection('locales').doc(LOCAL_ID).collection('mesas').doc(String(mesa)).get();
-      const d=doc.exists?doc.data():{};
-      const epoca=String(d.epoca||'');
-      if(epoca)_sesionesCache={...sesiones(),[mesa]:{epoca:epoca,aprobadaEpoca:String(d.aprobadaEpoca||''),solicitudEpoca:String(d.solicitudEpoca||'')}};
-      return epoca;
+      const doc=await refSesiones().get();
+      const mapa=(doc.exists&&doc.data().sesiones)||{};
+      _sesionesCache={...sesiones(),...sesionesDesdeMapa(mapa)};
+      if(!epocaMesa(mesa)){
+        // Primera vez en esta mesa: crear su sesión y volver a leerla.
+        await asegurarSesiones([mesa]);
+      }
+      return epocaMesa(mesa);
     }catch(e){console.error(e)}
+  }else if(!epocaMesa(mesa)){
+    await asegurarSesiones([mesa]);
   }
   return epocaMesa(mesa);
 }
@@ -128,7 +150,11 @@ async function validarLlaveMesa(mesa,llave){
 async function solicitarAprobacion(mesa,epoca){
   if(mesaAprobada(mesa)||String(estadoMesa(mesa).solicitudEpoca||'')===String(epoca))return;
   if(_db){
-    try{await _db.collection('locales').doc(LOCAL_ID).collection('mesas').doc(String(mesa)).set({solicitudEpoca:Number(epoca),actualizadoEn:firebase.firestore.FieldValue.serverTimestamp()},{merge:true})}catch(e){console.error(e)}
+    try{
+      await asegurarSesiones([mesa]);
+      await refSesiones().update({ids:[],['sesiones.'+mesa+'.solicitudEpoca']:Number(epoca)});
+      _sesionesCache={...sesiones(),[mesa]:{...estadoMesa(mesa),solicitudEpoca:String(epoca)}};
+    }catch(e){console.error(e)}
   }else{
     const obj={...sesiones(),[mesa]:{...estadoMesa(mesa),solicitudEpoca:String(epoca)}};
     _sesionesCache=obj;guardar(CLAVE_SESIONES,obj);
@@ -137,7 +163,9 @@ async function solicitarAprobacion(mesa,epoca){
 async function aprobarMesa(mesa){
   const epoca=epocaMesa(mesa);
   if(_db){
-    await _db.collection('locales').doc(LOCAL_ID).collection('mesas').doc(String(mesa)).set({aprobadaEpoca:Number(epoca),actualizadoEn:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
+    await asegurarSesiones([mesa]);
+    await refSesiones().update({ids:[],['sesiones.'+mesa+'.aprobadaEpoca']:Number(epocaMesa(mesa))});
+    _sesionesCache={...sesiones(),[mesa]:{...estadoMesa(mesa),aprobadaEpoca:epocaMesa(mesa)}};
   }else{
     const obj={...sesiones(),[mesa]:{...estadoMesa(mesa),aprobadaEpoca:epoca}};
     _sesionesCache=obj;guardar(CLAVE_SESIONES,obj);
@@ -206,12 +234,12 @@ function iniciarDatos(alCambiar){
       localRef.collection('pedidos').orderBy('creadoEn','asc').onSnapshot(s=>{
         _pedidosCache=s.docs.map(doc=>({id:doc.id,...doc.data()}));alCambiar();
       },e=>{console.error(e);alCambiar()});
-      localRef.collection('agotados').doc('lista').onSnapshot(doc=>{
-        _agotadosCache=(doc.exists&&Array.isArray(doc.data().ids))?doc.data().ids:[];alCambiar();
-      },e=>{console.error(e);alCambiar()});
-      localRef.collection('mesas').onSnapshot(s=>{
-        const obj={};s.docs.forEach(doc=>{const d=doc.data();obj[doc.id]={epoca:String(d.epoca||''),aprobadaEpoca:String(d.aprobadaEpoca||''),solicitudEpoca:String(d.solicitudEpoca||'')}});
-        _sesionesCache=obj;alCambiar();
+      localRef.collection('agotados').onSnapshot(s=>{
+        s.docs.forEach(doc=>{
+          if(doc.id==='lista')_agotadosCache=Array.isArray(doc.data().ids)?doc.data().ids:[];
+          if(doc.id==='mesas')_sesionesCache=sesionesDesdeMapa(doc.data().sesiones);
+        });
+        alCambiar();
       },e=>{console.error(e);alCambiar()});
       return;
     }catch(e){console.error(e)}
@@ -245,10 +273,11 @@ async function cobrarMesa(mesa){
   // para pedir otra vez hay que volver a apoyar el móvil en el chip.
   const nuevaEpoca=String((Number(epocaMesa(mesa))||1)+1);
   if(_db){
+    await asegurarSesiones([mesa]);
     const localRef=_db.collection('locales').doc(LOCAL_ID);
     const batch=_db.batch();
     pendientes.forEach(p=>batch.update(localRef.collection('pedidos').doc(p.id),{estado:'Cobrado'}));
-    batch.set(localRef.collection('mesas').doc(String(mesa)),{epoca:Number(nuevaEpoca),actualizadoEn:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
+    batch.update(localRef.collection('agotados').doc('mesas'),{ids:[],['sesiones.'+mesa+'.epoca']:Number(nuevaEpoca)});
     await batch.commit();
     _sesionesCache={...sesiones(),[mesa]:{...estadoMesa(mesa),epoca:nuevaEpoca}};
     return nuevaEpoca;

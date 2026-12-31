@@ -58,3 +58,12 @@ clientes reales hay que añadir autenticación del personal y reglas
 estrictas de Firestore.
 Cada restaurante debe usar un `localId` distinto (`&local=nombre`) para no
 mezclar datos.
+
+## Nota técnica (2026-12-31)
+
+Las reglas de Firestore publicadas el 2026-12-27 solo permiten las
+colecciones `pedidos` y `agotados`; la colección `mesas` devuelve 403 y
+por eso la entrada con llave no creaba sesión. El estado de sesiones por
+mesa vive ahora en el documento `agotados/mesas` (campo `sesiones`), que
+sí está permitido. Antes de usarla en un local real hay que publicar
+`firestore.rules` en Firebase y añadir autenticación de personal.
